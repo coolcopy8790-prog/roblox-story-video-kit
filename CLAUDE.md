@@ -1,0 +1,75 @@
+# Roblox Story Video Kit — instructions for Claude
+
+The user makes Roblox-style story videos for YouTube. In a chat they send a voice-over MP3 and its script. You make the finished video **without asking questions in between** and send **one complete MP4**. Reply to the user in **Roman Urdu**.
+
+## The user's rules (from many earlier videos)
+- **Format:** 1920x1080, 24 fps, MP4, 10–11 minutes in total.
+- **Length:**
+  - Never speed up the voice.
+  - First cut the pauses. If the result is still over about 11:00, drop low-value side lines (extra jokes, extra description) and end on a cliffhanger.
+  - Tell the user briefly which lines you cut.
+- **Delivery:** one complete video, not parts. Do not stop to ask "next?".
+- **Animation:**
+  - In almost every shot, characters act out the verb of the sentence (walk, run, point, laugh, cover face, sit, hold the item). Talking characters move their mouths (`talk`).
+  - Whatever the voice names (person, object, number, place, time) appears at that exact word:
+    - a yellow pop-in label `L(...)`,
+    - and the object itself in a hand `items: { x: { k: [[0, hand('who','R')]] } }` when possible.
+  - Quoted speech goes in a speech bubble `B(who, text, t0, t1)`.
+- **Audio:**
+  - Soft background music (already in `tools/mix.py`), ducked under the voice, -14 LUFS.
+  - **Very few SFX**, only for real on-screen actions. Never use whoosh or swish.
+- **Ending:** a short "TO BE CONTINUED..." card (the last section automatically gets +3 s).
+- **Camera:**
+  - 3/4 view, characters facing the camera (`ry 0` faces +z, toward a camera at +z), never blocked by walls, trees or other characters.
+  - Keep the camera back: characters about 4–5 units tall, camera about 7–9 units away, fov 38–46.
+
+## Pipeline (all commands from the kit root; PROJECT is a new folder per story, e.g. `projects/<name>`)
+1. **One-time setup:** `tools/install.sh` (npm: three + fonts; pip: numpy scipy pillow pocketsphinx). This needs Playwright + Chromium and ffmpeg.
+2. **Prepare the voice:** `tools/prep.sh projects/NAME /path/voice.mp3`
+   - It cuts the pauses into `a/full_clean.wav` + `a/segments.json`, and writes a rough transcript (pocketsphinx) to `a/asr_all.txt`, one segment per line.
+   - The transcript is rough. Match each segment to the user's script yourself.
+3. **Cut lines** (only if the video is too long; `""` keeps everything): `python3 tools/cut_lines.py projects/NAME "12,13,40"`
+   - Writes `a/asr_cut.txt` with the NEW numbering; the old number is in brackets.
+   - Shots always use the new numbering.
+4. **Plan the sections** (about 1 min each): `python3 tools/plan.py projects/NAME`. Then for every line: `python3 tools/section.py projects/NAME N A B`.
+5. **Build the sets and cast for the story:**
+   - Edit `projects/NAME/web0/sets.js`: append a new section with `Object.assign(CAST, {...})` and set builders. Copy the CAMPUS section at the end of `sets.js` as the template; it also shows how to reuse old sets such as buildCafe, buildClass, mafLib, mafGym, buildRoom, buildBath and mafStairs.
+   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;`.
+6. **Write the shots:** write `projects/NAME/pN/web/shots.js` for every section.
+   - Copy the format from `example/countdown/shots_pN.js` (a full finished 10:56 video).
+   - `T(i, f)` is a time inside segment i, and `E(i)` is its end.
+   - Use one shot per sentence or two. `DUR = PDUR`.
+7. **Check every section visually:** `tools/stills.sh projects/NAME N`, then LOOK at `pN/out/s.jpg`.
+   - Fix blocked or too-close cameras, hidden faces and overlapping labels.
+   - Re-check until it is good.
+8. **Render:** `for N in 1..K: tools/render_section.sh projects/NAME N`.
+   - Each section runs 4 parallel chunks, about 4 min per section on 4 CPUs, about 45 min for 11 sections.
+   - Run it in the background and wait.
+9. **Final:** `tools/final.sh projects/NAME "Title - Roblox Story"`.
+   - It joins all sections frame-exactly, makes one global mix (voice + soft music + SFX events) and prints the decode errors (must be 0) and the length.
+   - Send the MP4 to the user.
+
+## Engine cheat-sheet (`engine/` = `web0/`)
+- **Shot:**
+  ```
+  { t0, t1, set, cam: { p, p2, l, l2, fov, shake: [a,b] }, acts: { who: st({x,z,y,ry, poses:[[t,'pose']], faces:[[t,'face']], talk:[[a,b]], move:[[a,b,{x,z,ry,y}]], showAt, hideAt}) }, items: { name: { k: [[t, [x,y,z] | hand(who,'R',off), {r,s,arc,lin}]], show, hide } }, ov: [...], sfx: [[t,'name']], filter }
+  ```
+  `0` as a time means "shot start".
+- **Overlays (`h.js` helpers):**
+  - `L(text,t0,t1,{y,size,color,stamp})`
+  - `LB` (bottom label)
+  - `B(who,text,t0,t1)`
+  - `CARD(t0,t1,[[t,text,{strike,color}]],{title,x,y,w,size})`
+  - `TM(who,t0,t1,secondsOrKeys,{flick,text,s})`: a glowing countdown above a head
+  - `QM(who)`
+  - `{k:'hearts'|'spark'|'zzz', who}`
+  - `{k:'tint'|'vig'|'rain'|'flash'}`
+  - `{k:'counter', a, b, fmt:'{n}'}`
+  - `{k:'txt', text, x, y, size}`
+  - Use `filter: FB` for a flashback.
+- **Poses:** see the `case '...'` list in `lib.js` `pose()`. Common ones:
+  - standing: idle, walk, run, talk, point, wave, shrug, cross, nervous, sad, laugh, laughHold, coverFace, grabFace, startled, thinkHand, present, armsOpen, holdUp, give, clap, cheer, thumbs, whisper, mic, phone, carry, eat, sleep, lookUp, lookDown, stepBack, propose, holdHand, cool, dance, magic, paper, salute, scrub
+  - seated: sit, sitTalk, sitWrite, sitLaugh, sitSad, sitShiver, sitPoint, sitPresent, sitFold, sitHold, sitEatFork, sitLookDown
+- **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
+- **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
+- **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.
