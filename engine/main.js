@@ -10,7 +10,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, W / H, .1, 600);
-const BUILD = SB.CAMPUS_BUILD;
+const BUILD = SB.FREEZE_BUILD;
 const BUILD_OLD = { front: SB.mafFront, street: SB.mafStreet, room: SB.mafRoom, roomN: SB.mafRoomN, hall: SB.mafHall, class: SB.mafClass, cafe: SB.mafCafe, night: SB.mafNight, kitchen: SB.mafKitchen, stairs: SB.mafStairs, gym: SB.mafGym, lib: SB.mafLib };
 const SETS = {};
 for (const n of new Set(SHOTS.map(s => s.set))) SETS[n] = BUILD[n]();
@@ -30,10 +30,14 @@ function pick(list, t, t0) { let r = null; for (const e of list || []) { const e
 
 function project(p) { tmp.copy(p).project(camera); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H, tmp.z]; }
 
-function placeChars(set, shot, t) {
+function placeChars(set, shot, tReal) {
   for (const [n, c] of Object.entries(set.chars)) {
     resetPose(c);
     const a = shot.acts?.[n] || {}, h = c.home;
+    // freezeAt/thawAt: character holds its exact pose + position (time pause), no blinking or talking
+    const fa = a.freezeAt === 0 ? shot.t0 + .4 : a.freezeAt; // 0 = frozen from the start of the shot
+    const held = fa !== undefined && tReal >= fa && !(a.thawAt !== undefined && tReal >= a.thawAt);
+    const t = held ? fa : tReal;
     const st = { x: a.x ?? h.x, z: a.z ?? h.z, ry: a.ry ?? h.ry, y: a.y ?? h.y ?? 0, pitch: a.pitch ?? 0 };
     for (const [m0, m1, tg] of a.move || []) { const k = ease(seg(t, m0, m1)); for (const key in tg) st[key] = lerp(st[key], tg[key], k); }
     c.root.position.set(st.x, st.y, st.z); c.root.rotation.y = st.ry;
@@ -46,8 +50,8 @@ function placeChars(set, shot, t) {
     c.root.rotation.y = st.ry; if (st.pitch) c.root.rotation.x = st.pitch; // pose may touch root.x only
     if (c.setExtras) c.setExtras({ juice: typeof a.juice === 'number' ? t >= a.juice : a.juice, leaves: a.leaves, noBag: a.noBag, cuff: a.cuff, gogglesDown: typeof a.gogglesDown === 'number' ? t >= a.gogglesDown : a.gogglesDown, gogglesOff: typeof a.gogglesOff === 'number' ? t >= a.gogglesOff : a.gogglesOff, hoodie: (a.hoodOff != null && t >= a.hoodOff) ? false : a.hoodie, canHead: typeof a.canHead === 'number' ? t >= a.canHead : a.canHead, jacketHead: typeof a.jacketHead === 'number' ? t >= a.jacketHead : a.jacketHead, hoodCut: typeof a.hoodCut === 'number' ? t >= a.hoodCut : a.hoodCut, foot: Array.isArray(a.foot) ? (pick(a.foot, t, shot.t0) || [0, 'normal'])[1] : a.foot });
     const fz = pick(a.faces, t, shot.t0) || (cw && pick(cw.faces, t, shot.t0)) || [0, h.face || 'smile', {}];
-    const blink = !frozen && ((t + (c.o.seed || 0) * .77) % 3.4) < .13;
-    let talk = 0; for (const [a0, a1] of a.talk || []) if (!frozen && t >= a0 && t <= a1) talk = Math.max(0, Math.sin(t * 23 + (c.o.seed || 0)));
+    const blink = !frozen && !held && ((t + (c.o.seed || 0) * .77) % 3.4) < .13;
+    let talk = 0; for (const [a0, a1] of a.talk || []) if (!frozen && !held && t >= a0 && t <= a1) talk = Math.max(0, Math.sin(t * 23 + (c.o.seed || 0)));
     c.setFace({ expr: fz[1], blink, talk, ...(fz[2] || {}) });
     if (c.setStone) { let k = 0; if (a.stoneProg) k = seg(t, a.stoneProg[0], a.stoneProg[1]); else if (a.stone === true) k = 1; else if (typeof a.stone === 'number') k = t < a.stone ? 1 : 0; if (a.unstone) k = 1 - seg(t, a.unstone[0], a.unstone[1]); c.setStone(k); }
     for (const p of a.props || []) { const [nm, p0, p1] = Array.isArray(p) ? p : [p, -1, 1e9]; if (c.props[nm]) c.props[nm].visible = t >= p0 && t < p1; }

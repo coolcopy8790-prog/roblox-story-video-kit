@@ -34,7 +34,7 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 4. **Plan the sections** (about 1 min each): `python3 tools/plan.py projects/NAME`. Then for every line: `python3 tools/section.py projects/NAME N A B`.
 5. **Build the sets and cast for the story:**
    - Edit `projects/NAME/web0/sets.js`: append a new section with `Object.assign(CAST, {...})` and set builders. Copy the CAMPUS section at the end of `sets.js` as the template; it also shows how to reuse old sets such as buildCafe, buildClass, mafLib, mafGym, buildRoom, buildBath and mafStairs.
-   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;`.
+   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.FREEZE_BUILD`; `SB.CAMPUS_BUILD` is the Countdown video's map).
 6. **Write the shots:** write `projects/NAME/pN/web/shots.js` for every section.
    - Copy the format from `example/countdown/shots_pN.js` (a full finished 10:56 video).
    - `T(i, f)` is a time inside segment i, and `E(i)` is its end.
@@ -70,6 +70,10 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 - **Poses:** see the `case '...'` list in `lib.js` `pose()`. Common ones:
   - standing: idle, walk, run, talk, point, wave, shrug, cross, nervous, sad, laugh, laughHold, coverFace, grabFace, startled, thinkHand, present, armsOpen, holdUp, give, clap, cheer, thumbs, whisper, mic, phone, carry, eat, sleep, lookUp, lookDown, stepBack, propose, holdHand, cool, dance, magic, paper, salute, scrub
   - seated: sit, sitTalk, sitWrite, sitLaugh, sitSad, sitShiver, sitPoint, sitPresent, sitFold, sitHold, sitEatFork, sitLookDown
+- **Time-freeze helpers (added with the "Freeze" video):**
+  - In `acts`, `freezeAt: t` holds a character's exact pose and position from time t (no blinking or talking), and `thawAt: t` releases it. `freezeAt: 0` means frozen from the start of the shot.
+  - `...FRZ(a, b)` (from `h.js`) adds a cool blue tint, a vignette and a "⏸ 10…0" counter while time is paused.
+  - `sets.js` has a FREEZE section (`FREEZE_BUILD`): kitchen, soccer field, architecture studio, pipe room, rooftop at night, street fair, physics lab boards, plus props (iced latte, floating droplets, frozen rain, stopwatch, peas, model, trophy, laptop). `example/freeze/` is a full 10:12 video built with them.
 - **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
 - **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
 - **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.

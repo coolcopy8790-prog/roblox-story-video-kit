@@ -2428,3 +2428,99 @@ export function campRadio() { const set = { scene: new THREE.Scene(), chars: {},
   campChars(set); campItems(set); return set; }
 export function campDark() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }; set.scene.background = new THREE.Color('#10121c'); lights(set.scene, { sunI: 1.4, hemi: 1.1 }); set.scene.add(at(plane(120, 120, mat('#1c1e2c')), 0, 0, 0)); campChars(set); campItems(set); return set; }
 export const CAMPUS_BUILD = { quad: () => campQuad('day'), quadS: () => campQuad('sunset'), quadG: () => campQuad('grey'), cafe: () => campCafe(false), dining: () => campCafe(true), lecture: campLecture, lib: campLib, gym: campGym, dorm: () => campDorm(false), dormN: () => campDorm(true), bath: campBath, stairs: campStairs, sketch: campSketch, radio: campRadio, dark: campDark };
+
+// ================= FREEZE (time-pause story: Ethan Park & Sofia Reyes) =================
+Object.assign(CAST, {
+  ethan: { skin: '#f1cfa8', shirt: '#3b6fd6', hood: '#2f5bb8', pants: '#7a6e58', hair: '#1b1410', hairStyle: 'spiky', shoes: '#ffffff', seed: 201, scale: .95 },
+  ethanK: { skin: '#f1cfa8', shirt: '#ffcf3b', pants: '#3a4a6a', hair: '#1b1410', hairStyle: 'spiky', shoes: '#ffffff', seed: 202, scale: .6 },
+  sofiaR: { skin: '#d9a27a', shirt: '#c0392b', pants: '#2c3446', hair: '#2a1610', hairStyle: 'long', shoes: '#ffffff', earrings: true, seed: 203, scale: .9 },
+  sofiaK: { skin: '#d9a27a', shirt: '#ff79b0', pants: '#5b6fd6', hair: '#2a1610', hairStyle: 'ponytail', shoes: '#ffffff', seed: 204, scale: .56 },
+  barista: { skin: '#f6d3b3', shirt: '#ffffff', apron: '#2e8b57', pants: '#3a3a3a', hair: '#6b3a1a', hairStyle: 'bun', shoes: '#333', seed: 205, scale: .92 },
+  sneezer: { skin: '#e2b08a', shirt: '#8a6a4a', pants: '#2a2a3a', hair: '#3b2414', hairStyle: 'short', glasses: true, shoes: '#333', seed: 206, scale: 1.0 },
+  grandma: { skin: '#f0d0b4', shirt: '#b06cff', pants: '#5a4a6a', hair: '#e6e6e6', hairStyle: 'bun', glasses: true, shoes: '#6a4a3a', seed: 207, scale: .95 },
+  nina: { skin: '#f1cfa8', shirt: '#ffffff', sleeve: '#ffffff', pants: '#2a2a3a', hair: '#1b1410', hairStyle: 'ponytail', glasses: true, shoes: '#333', seed: 208, scale: .95 },
+  dylan: { skin: '#f1c9a5', shirt: '#2b2b33', sleeve: '#2b2b33', shirtTrim: '#ffffff', tie: '#7a2a8a', pants: '#2b2b33', hair: '#8a5a2a', hairStyle: 'short', shoes: '#111', seed: 209, scale: 1.06 },
+  janitor: { skin: '#c68e5e', shirt: '#5a7a9a', pants: '#3a4a5a', hair: '#3a3a3a', hairStyle: 'cap', cap: '#5a7a9a', mustache: true, shoes: '#222', seed: 210, scale: 1.05 },
+  teamA: { skin: '#e2b08a', shirt: '#2fb36b', pants: '#ffffff', hair: '#3b2414', hairStyle: 'short', shoes: '#111', seed: 211, scale: .95 },
+  teamB: { skin: '#8d5a3c', shirt: '#e63946', pants: '#ffffff', hair: '#141414', hairStyle: 'curly', shoes: '#111', seed: 212, scale: .95 },
+  fairMan: { skin: '#e2b08a', shirt: '#ff9f43', pants: '#3a3a5a', hair: '#3b2414', hairStyle: 'short', seed: 213, scale: 1.05 },
+});
+const FCAST = ['ethan', 'ethanK', 'sofiaR', 'sofiaK', 'barista', 'sneezer', 'grandma', 'nina', 'caleb', 'dylan', 'prof', 'janitor', 'teamA', 'teamA2', 'teamB', 'teamB2', 'fairMan', 'fairMan2', ...EXTRA];
+function fChars(set) { campChars(set, FCAST); fItems(set); return set; }
+function makeLatte() { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(.26, .2, .7, 18), new THREE.MeshStandardMaterial({ color: '#c8e6f0', transparent: true, opacity: .55 })); g.add(c); const l = new THREE.Mesh(new THREE.CylinderGeometry(.24, .19, .5, 18), mat('#9a6a42')); l.position.y = -.08; g.add(l); const lid = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .05, 18), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .7 })); lid.position.y = .37; g.add(lid); g.add(at(box(.04, .5, .04, '#2fb36b', .01), .06, .55, 0)); return cast(g); }
+function makeDrops(n = 40, r = 1.1, col = '#7a4a26') { const g = new THREE.Group(); const m = mat(col, { r: .2 }); let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.05 + rnd() * .07, 8, 6), m); d.position.set((rnd() - .5) * 2 * r, (rnd() - .5) * 1.4 * r, (rnd() - .5) * 2 * r); g.add(d); } return g; }
+function makeRainDrops(n = 220) { const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: '#bfe4ff', transparent: true, opacity: .8 }); let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const d = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .45, 5), m); d.position.set((rnd() - .5) * 26, rnd() * 11, (rnd() - .5) * 20); g.add(d); } return g; }
+function makeStopwatch() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .12, 20), mat('#d8d8d8')); b.rotation.x = Math.PI / 2; g.add(b); const f = new THREE.Mesh(new THREE.CircleGeometry(.22, 20), mat('#ffffff')); f.position.z = .065; g.add(f); g.add(at(box(.08, .14, .08, '#999', .02), 0, .34, 0)); g.add(at(box(.02, .16, .01, '#e02020', .005), 0, .06, .07)); return cast(g); }
+function makePeas() { const g = new THREE.Group(); g.add(at(box(.8, 1.0, .3, '#3fae4a', .12), 0, 0, 0)); const lb = new THREE.Mesh(new THREE.PlaneGeometry(.6, .35), new THREE.MeshStandardMaterial({ map: textTex('PEAS', { bg: '#ffffff', fg: '#2a7a2a', size: 90, w: 256, h: 140 }) })); lb.position.set(0, .1, .16); g.add(lb); return cast(g); }
+function FmakeBall() { const b = new THREE.Mesh(new THREE.SphereGeometry(.45, 18, 14), new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(12 + i * 22, 18 + (i % 2) * 28, 8, 0, 7); g.fill(); } }) })); return cast(b); }
+function makeModel() { const g = new THREE.Group(); g.add(at(box(3.4, .12, 2.4, '#e8e4da', .02), 0, 0, 0)); g.add(at(box(2.2, .8, 1.3, '#fbfaf6', .02), -.2, .46, -.1)); g.add(at(box(2.4, .08, 1.5, '#cfc8b8', .01), -.2, .9, -.1)); for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(.14, 8, 6), mat('#4caf50')); t.position.set(-.9 + (i % 3) * .5, 1.04, -.4 + Math.floor(i / 3) * .5); g.add(t); } for (let i = 0; i < 5; i++) { const t = new THREE.Group(); t.add(at(box(.05, .3, .05, '#8a5a3a', .01), 0, .15, 0)); const c = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), mat('#2f9a44')); c.position.y = .36; t.add(c); t.position.set(1.35, .06, -1 + i * .5); g.add(t); } for (const x of [-1, -.4, .2, .7]) g.add(at(box(.3, .4, .02, '#9fd3ff', .005), x, .5, .56)); return cast(g); }
+function makeJarG() { const g = new THREE.Group(); const j = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .7, 16), new THREE.MeshStandardMaterial({ color: '#cfeaf2', transparent: true, opacity: .6 })); g.add(j); const f = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .45, 16), mat('#e0a030')); f.position.y = -.1; g.add(f); const l = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .12, 16), mat('#d33')); l.position.y = .4; g.add(l); return cast(g); }
+function makeNotebookR() { const g = new THREE.Group(); g.add(at(box(.6, .82, .1, '#c0392b', .03), 0, 0, 0)); return cast(g); }
+function FmakeFlashlight() { const g = new THREE.Group(); g.add(at(box(.14, .55, .14, '#333', .05), 0, 0, 0)); const l = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .05, 12), new THREE.MeshStandardMaterial({ color: '#fff8c0', emissive: '#fff3a0', emissiveIntensity: 1 })); l.position.y = .29; g.add(l); return cast(g); }
+function makeTrayStack(n = 8) { const g = new THREE.Group(); for (let i = 0; i < n; i++) g.add(at(box(1.5, .08, 1.0, i === n - 1 ? '#e05a5a' : '#e8ecf2', .02), 0, i * .12, 0)); return cast(g); }
+function makePlastic() { const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.4), new THREE.MeshStandardMaterial({ color: '#dff4ff', transparent: true, opacity: .45, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); return g; }
+function makeRemote() { return box(.25, .6, .1, '#222', .05); }
+function makeTape2() { const g = new THREE.Group(); g.add(at(box(.6, .06, .5, '#ffffff', .02), 0, 0, 0)); return g; }
+function fItems(set) {
+  item(set, 'latte', makeLatte(), [0, 0, 0]); item(set, 'latte2', makeLatte(), [0, 0, 0]); item(set, 'drops', makeDrops(), [0, 0, 0]);
+  item(set, 'raindrops', makeRainDrops(), [0, 0, 0]); item(set, 'stopwatch', makeStopwatch(), [0, 0, 0]); item(set, 'peas', makePeas(), [0, 0, 0]);
+  item(set, 'ball', FmakeBall(), [0, 0, 0]); item(set, 'model', makeModel(), [0, 0, 0]); item(set, 'jarG', makeJarG(), [0, 0, 0]);
+  item(set, 'notebookR', makeNotebookR(), [0, 0, 0]); item(set, 'flash', FmakeFlashlight(), [0, 0, 0]); item(set, 'trays', makeTrayStack(), [0, 0, 0]);
+  item(set, 'plastic', makePlastic(), [0, 0, 0]); item(set, 'remote', makeRemote(), [0, 0, 0]); item(set, 'pencil', box(.06, .55, .06, '#ffcf3b', .02), [0, 0, 0]);
+  item(set, 'pen2', box(.07, .5, .07, '#2f5bb8', .02), [0, 0, 0]); item(set, 'tray', makeTray(false), [0, 0, 0]); item(set, 'wdrops', makeDrops(16, .5, '#7fc8ff'), [0, 0, 0]); item(set, 'wdrops2', makeDrops(16, .5, '#7fc8ff'), [0, 0, 0]); item(set, 'trophy', makeTrophy(), [0, 0, 0]); item(set, 'laptop', (() => { const g = new THREE.Group(); g.add(at(box(1.2, .06, .8, '#3a3a40', .02), 0, 0, 0)); const sc = at(box(1.2, .8, .05, '#3a3a40', .02), 0, .42, -.4); g.add(sc); g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(1.05, .65), new THREE.MeshBasicMaterial({ color: '#9fd3ff' })), 0, .42, -.37)); return cast(g); })(), [0, 0, 0]); item(set, 'plate', makePlate(), [0, 0, 0]); item(set, 'icecream', (() => { const g = new THREE.Group(); const c = new THREE.Mesh(new THREE.ConeGeometry(.16, .45, 10), mat('#d9a35f')); c.rotation.x = Math.PI; g.add(c); const s = new THREE.Mesh(new THREE.SphereGeometry(.19, 10, 8), mat('#ffd1e0')); s.position.y = .3; g.add(s); return cast(g); })(), [0, 0, 0]);
+  item(set, 'balloon', (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(.55, 14, 12), mat('#ff4d6d')); b.scale.y = 1.2; b.position.y = 2; g.add(b); g.add(at(box(.02, 2, .02, '#eee', 0), 0, 1, 0)); return g; })(), [0, 0, 0]);
+}
+function fBoards(set, extra) { if (set.boards) Object.assign(set.boards, extra); }
+// kitchen (grandma): shelf at y 5.4 z -5.6 x -1 ; grandma stands (-1,0,-3.4) facing +z
+export function fKitchen() { const set = buildHome(); offAll(set); const S = set.scene; S.add(at(box(3.2, .2, 1.0, '#8a6a4a', .03), -1, 5.3, -5.6)); for (const k of ['halfA', 'halfB', 'bottle', 'lunchbag']) if (set.items[k]) { set.items[k].visible = false; set.items[k].userData.def = false; } return fChars(set); }
+export function fCafe(dining = false) { const set = campCafe(dining); return fChars(set); }
+export function fLecture() { const set = campLecture(); fBoards(set, { slideF: boardTex(['SLIDE 3 / 12', '⏳ FROZEN...']), slideOK: boardTex(['SLIDE 4: THE ROOF GARDEN', '🌿 FLOOD-PROOF LIBRARY']), rehearse: boardTex(['SHOWCASE REHEARSAL', 'SOFIA REYES · ARCH 301']), exam: boardTex(['MIDTERM EXAM', 'PENS DOWN AT 11:00']), thermo: boardTex(['THERMODYNAMICS', 'Q = m c ΔT']), arch: boardTex(['ARCH SHOWCASE', 'REHEARSAL']), lab: boardTex(['PHYSICS LAB', 'EXPERIMENT 7: TIME?']) }); return fChars(set); }
+export function fLib() { return fChars(campLib()); }
+export function fQuad(mode = 'day') { const set = campQuad(mode); return fChars(set); }
+export function fDorm(night = false) { return fChars(campDorm(night)); }
+export function fStreet() { const set = billStreet(); offAll(set); item(set, 'bus', makeBus(), [0, 0, 4.5]); return fChars(set); }
+// soccer field: lawn with lines, goal at x -22 (mouth facing +x)
+export function fField() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene;
+  S.background = canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4aa6ff'); gr.addColorStop(1, '#dff3ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  lights(S, { sunPos: [-14, 26, 18], sunI: 2.3, hemi: 1.6, shadowSize: 50 });
+  const ft = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#5cbf4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#54b346'; g.fillRect(0, 0, w / 2, h); }); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(12, 1);
+  S.add(at(plane(240, 160, new THREE.MeshStandardMaterial({ map: ft, roughness: .95 })), 0, -.01, 0));
+  const wl = mat('#ffffff'); for (const z of [-16, 16]) S.add(at(plane(60, .3, wl), 0, .01, z)); for (const x of [-26, 0, 26]) S.add(at(plane(.3, 32, wl), x, .012, 0));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(5, 5.3, 40), wl); ring.rotation.x = -Math.PI / 2; ring.position.y = .013; S.add(ring);
+  const goal = (x, s) => { const g = new THREE.Group(); const pm = mat('#ffffff'); g.add(at(box(.3, 4.4, .3, pm, .05), 0, 2.2, -4)); g.add(at(box(.3, 4.4, .3, pm, .05), 0, 2.2, 4)); g.add(at(box(.3, .3, 8.3, pm, .05), 0, 4.4, 0)); const net = new THREE.Mesh(new THREE.PlaneGeometry(8, 4.4), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: .25, side: THREE.DoubleSide })); net.rotation.y = Math.PI / 2; net.position.set(-2 * s, 2.2, 0); g.add(net); g.position.set(x, 0, 0); S.add(cast(g)); };
+  goal(-26, 1); goal(26, -1);
+  for (let i = 0; i < 3; i++) S.add(at(box(30, .3, 1.2, '#9aa0a8', .02), 0, .5 + i * .7, 20 + i * 1.2));
+  for (const [x, z] of [[-40, -30], [-20, -34], [0, -36], [20, -34], [40, -30]]) { const t = makeTree(10, 1.2); t.position.set(x, 0, z); S.add(t); }
+  return fChars(set); }
+// architecture studio: big table (0,?,0) with the model; ceiling drip point above model
+export function fStudio(night = false) { const set = campSketch(); const S = set.scene; const sg = signPlane('ARCHITECTURE STUDIO', 8, 1.5, '#2b2b33', '#ffd34d', 90); sg.position.set(0, 8.3, -9.7); S.add(sg);
+  if (night) { S.background = new THREE.Color('#141a2e'); nightify(S, .55); }
+  return fChars(set); }
+// pipe room upstairs: pipes on back wall, red valve wheel at (2, 3.6, -5.6)
+export function fPipe() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene; S.background = new THREE.Color('#20242c');
+  lights(S, { sunPos: [-6, 14, 10], sunI: 1.2, hemi: 1.0, shadowSize: 14 });
+  S.add(at(plane(24, 18, mat('#4a4f5a')), 0, 0, 0)); S.add(at(box(24, 10, .4, '#5a5f6a', 0), 0, 5, -6.2)); S.add(at(box(.4, 10, 18, '#555a64', 0), -10, 5, 0));
+  const pm = mat('#9aa0a8', { r: .3 }); for (const y of [5.8, 7.2]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 22, 12), pm); p.rotation.z = Math.PI / 2; p.position.set(0, y, -5.6); S.add(p); }
+  const v = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 2.2, 12), pm); v.position.set(2, 4.7, -5.6); S.add(v);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(.7, .12, 8, 20), mat('#d62828')); wheel.position.set(2, 3.6, -5.0); S.add(wheel); set.wheel = wheel;
+  const ws = signPlane('SHUTOFF VALVE', 3, .6, '#ffd34d', '#111', 70); ws.position.set(2, 2.2, -5.95); S.add(ws);
+  return fChars(set); }
+// rooftop at night: parapet at z -6, skyline beyond, sit on parapet bench (y top 1.6)
+export function fRoof() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene;
+  S.background = canvasTex(16, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b1030'); gr.addColorStop(.7, '#2a2a6a'); gr.addColorStop(1, '#6a4a7a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  lights(S, { sunPos: [8, 14, 12], sunI: 1.7, hemi: 1.7, sun: '#d8e0ff', sky: '#9aa8ff', ground: '#5a5a7a', shadowSize: 20 });
+  S.add(at(plane(40, 30, mat('#5a5a66')), 0, 0, 2)); S.add(at(box(40, 1.6, .6, '#7a7a86', .03), 0, .8, -6));
+  for (let i = 0; i < 24; i++) { const h = 8 + (i * 37) % 22, x = -60 + i * 5.2, z = -40 - (i % 3) * 8; const b = box(4.2, h, 4, '#1c2244', 0, { cast: false }); b.position.set(x, h / 2 - 8, z); S.add(b); for (let k = 0; k < 6; k++) { const wdw = new THREE.Mesh(new THREE.PlaneGeometry(.5, .6), new THREE.MeshBasicMaterial({ color: (i + k) % 3 ? '#ffd98a' : '#2a3060' })); wdw.position.set(x - 1.2 + (k % 3) * 1.2, h - 9.5 - Math.floor(k / 3) * 2, z + 2.02); S.add(wdw); } }
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(4, 32), new THREE.MeshBasicMaterial({ color: '#f4f0d8', fog: false })); moon.position.set(30, 30, -90); S.add(moon);
+  for (let i = 0; i < 80; i++) { const s = new THREE.Mesh(new THREE.CircleGeometry(.15, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); s.position.set(-90 + (i * 47) % 180, 20 + (i * 29) % 40, -95); S.add(s); }
+  return fChars(set); }
+// street fair (flashback): stage at z -10 with light rig, banners, balloons
+export function fFair() { const set = campQuad('sunset'); const S = set.scene;
+  S.add(at(box(14, 1.2, 6, '#5a3a22', .03), 0, .6, -10)); for (const x of [-6.6, 6.6]) S.add(at(box(.4, 9, .4, '#333', .02), x, 4.5, -12.6)); S.add(at(box(13.6, .4, .4, '#333', .02), 0, 9, -12.6));
+  const rig = new THREE.Group(); rig.add(at(box(.3, 5.6, .3, '#2a2a2a', .02), 0, 2.8, 0)); rig.add(at(box(2.4, .3, .3, '#2a2a2a', .02), 0, 5.6, 0)); for (const x of [-1, 0, 1]) rig.add(at(box(.5, .5, .6, '#111', .05), x, 5.2, .3)); set.items = set.items || {}; item(set, 'rig', cast(rig), [4.6, 0, -6.6], true);
+  const cols = ['#ff4d6d', '#ffd34d', '#3b8cff', '#2fb36b', '#b06cff']; for (let i = 0; i < 14; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.45, .9, 3), mat(cols[i % 5])); f.rotation.x = Math.PI; f.position.set(-6.4 + i * .98, 8.4, -12.6); S.add(f); }
+  const sg = signPlane('SUMMER STREET FAIR', 8, 1.2, '#ff4d6d', '#ffffff', 90); sg.position.set(0, 9.8, -12.5); S.add(sg);
+  for (const [x, c] of [[-12, '#ff9f43'], [12, '#3b8cff']]) { S.add(at(box(4, 3, 3, c, .05), x, 1.5, -6)); S.add(at(box(4.6, .3, 3.6, '#ffffff', .05), x, 3.2, -6)); }
+  set.items = set.items || {}; return fChars(set); }
+export function fDark() { return fChars(campDark()); }
+export const FREEZE_BUILD = { cafe: () => fCafe(false), dining: () => fCafe(true), lecture: fLecture, lib: fLib, quad: () => fQuad('day'), quadG: () => fQuad('grey'), quadN: () => fQuad('sunset'), field: fField, studio: () => fStudio(false), studioN: () => fStudio(true), pipe: fPipe, roof: fRoof, kitchen: fKitchen, fair: fFair, street: fStreet, dorm: () => fDorm(false), dark: fDark };
