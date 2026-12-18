@@ -2640,3 +2640,58 @@ export const WREN_BUILD = {
   lecture: () => { const s = campLecture(); fBoards(s, { stats: boardTex(['STATISTICS 201', 'MIDTERM REVIEW']), policy: boardTex(['PUBLIC POLICY', 'HOW SYSTEMS WORK']) }); return rChars(s); },
   lib: () => rChars(campLib()), dark: () => rChars(campDark()),
 };
+// ================= RING (charity boxing story: Noah Bennett & Rhea Kapoor) =================
+Object.assign(CAST, {
+  rhea: { skin: '#c98a5e', shirt: '#c62f3a', sleeve: '#c98a5e', pants: '#1a1a22', hair: '#140c08', hairStyle: 'ponytail', shoes: '#ffffff', seed: 601, scale: .94 },
+  rheaC: { skin: '#c98a5e', shirt: '#2a2f45', sleeve: '#2a2f45', pants: '#3a3a4a', hair: '#140c08', hairStyle: 'ponytail', shoes: '#ffffff', seed: 602, scale: .94 },
+  noahF: { skin: '#f0c8a0', shirt: '#4a7a5a', hood: '#3d6a4c', pants: '#3a3f4a', hair: '#6b4a2a', hairStyle: 'messy', glasses: false, shoes: '#e8e8e8', seed: 603, scale: .93 },
+  noahB: { skin: '#f0c8a0', shirt: '#2b6fff', sleeve: '#f0c8a0', pants: '#1f2a44', hair: '#6b4a2a', hairStyle: 'messy', shoes: '#ffffff', seed: 604, scale: .93 },
+  marcus: { skin: '#7a4a2a', shirt: '#ff9f1c', sleeve: '#ff9f1c', pants: '#2a2a33', hair: '#111111', hairStyle: 'short', glasses: true, shoes: '#fff', seed: 605, scale: 1.0 },
+  june: { skin: '#f0d0b0', shirt: '#222222', sleeve: '#222222', pants: '#444444', hair: '#1a1a1a', hairStyle: 'bun', shoes: '#c62f3a', seed: 606, scale: .95 },
+  infl: { skin: '#e8b88a', shirt: '#ffd23b', sleeve: '#e8b88a', pants: '#2a2a33', hair: '#d9a441', hairStyle: 'spiky', shoes: '#fff', seed: 607, scale: 1.08 },
+  inflF: { skin: '#f3d2b6', shirt: '#8a5cf6', sleeve: '#8a5cf6', pants: '#2a2a33', hair: '#3a2416', hairStyle: 'cap', shoes: '#fff', seed: 608, scale: 1.02 },
+  ref: { skin: '#e0b090', shirt: '#ffffff', sleeve: '#ffffff', pants: '#111111', hair: '#555555', hairStyle: 'short', tie: '#111111', shoes: '#111', seed: 609, scale: 1.02 },
+  rugby: { skin: '#e8c0a0', shirt: '#1d6b3a', sleeve: '#1d6b3a', pants: '#ffffff', hair: '#8a5a2a', hairStyle: 'short', shoes: '#111', seed: 610, scale: 1.25 },
+  rDad: { skin: '#b57a50', shirt: '#4a4a5a', sleeve: '#4a4a5a', pants: '#2a2a33', hair: '#777777', hairStyle: 'short', mustache: true, shoes: '#222', seed: 611, scale: 1.04 },
+  kid1: { skin: '#c98a5e', shirt: '#3b8cff', sleeve: '#3b8cff', pants: '#222', hair: '#140c08', hairStyle: 'short', shoes: '#fff', seed: 612, scale: .7 },
+});
+const GCAST = ['rhea', 'rheaC', 'noahF', 'noahB', 'marcus', 'june', 'infl', 'inflF', 'ref', 'rugby', 'rDad', 'kid1', 'kidB', 'dev', ...EXTRA];
+function makeGlove(c) { const g = new THREE.Group(); g.add(at(box(.62, .62, .66, c, .14), 0, 0, 0)); g.add(at(box(.5, .22, .5, '#ffffff', .05), 0, .38, 0)); return cast(g); }
+function makeHandCam() { const g = new THREE.Group(); g.add(at(box(.5, .45, .8, '#1a1a1a', .06), 0, 0, 0)); const l = new THREE.Mesh(new THREE.CylinderGeometry(.18, .2, .35, 12), mat('#333')); l.rotation.x = Math.PI / 2; l.position.z = .55; g.add(l); g.add(at(box(.05, .3, .3, '#c62f3a', .02), .28, .1, -.1)); return cast(g); }
+function makeBelt() { const g = new THREE.Group(); g.add(at(box(2.4, .4, .08, '#111', .04), 0, 0, 0)); g.add(at(box(.9, .7, .12, '#d4af37', .1), 0, 0, .04)); return cast(g); }
+function gItems(set) { for (const [n, c] of [['rgL', '#c62f3a'], ['rgR', '#c62f3a'], ['ngL', '#2b6fff'], ['ngR', '#2b6fff'], ['xgL', '#222222'], ['xgR', '#222222']]) item(set, n, makeGlove(c), [0, 0, 0]);
+  item(set, 'padL', makeGlove('#f4f4f4'), [0, 0, 0]); item(set, 'padR', makeGlove('#f4f4f4'), [0, 0, 0]); item(set, 'hcam', makeHandCam(), [0, 0, 0]); item(set, 'belt', makeBelt(), [0, 0, 0]);
+  item(set, 'wraps', box(.5, .16, .5, '#c62f3a', .1), [0, 0, 0]); item(set, 'wbottle', (() => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .7, 12), mat('#3bb0ff'))); return cast(g); })(), [0, 0, 0]);
+  item(set, 'ice', box(.5, .3, .5, '#bfe9ff', .1), [0, 0, 0]); item(set, 'battery', box(.25, .4, .12, '#333', .03), [0, 0, 0]); item(set, 'skip', (() => { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(1.6, .04, 6, 30), mat('#e23b3b')); g.add(t); return g; })(), [0, 0, 0]); }
+function gChars(set) { campChars(set, GCAST); if (!set.items.cup) campItems(set); fItems(set); lItems(set); wItems(set); rItems(set); gItems(set); return set; }
+function crowdPerson(c, s = 1) { const g = new THREE.Group(); g.add(at(box(.9 * s, 1.1 * s, .6 * s, c, .1), 0, .55 * s, 0)); g.add(at(box(.7 * s, .7 * s, .7 * s, ['#f0c8a0', '#c98a5e', '#8d5a3b', '#e8b88a'][Math.floor(Math.random() * 4)], .1), 0, 1.45 * s, 0)); return g; }
+// ARENA: ring floor top y 1.2, x -6..6, z -8..4 (center 0,-2); red corner back-left (-6,-8), blue corner front-right (6,4); bleachers with crowd behind (z -12..-16) and both sides (x ±11..±14); steps front-right
+function gArena(night = false) { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene; S.background = new THREE.Color('#151827');
+  lights(S, { sunPos: [0, 22, 6], sunI: 2.0, hemi: 1.0, shadowSize: 20 });
+  S.add(at(plane(60, 60, mat('#2a2b33')), 0, 0, 0));
+  S.add(at(box(13, 1.2, 13, '#1c1c24', .05), 0, .6, -2)); const fm = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#2f5bb8'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 60px sans-serif'; g.textAlign = 'center'; g.fillText('CHARITY', w / 2, h / 2 - 10); g.fillText('OPEN', w / 2, h / 2 + 60); });
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ map: fm, roughness: .8 })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 1.21, -2); fl.receiveShadow = true; S.add(fl);
+  for (const [x, z, c] of [[-6, -8, '#c62f3a'], [6, -8, '#f4f4f4'], [-6, 4, '#f4f4f4'], [6, 4, '#2b6fff']]) S.add(at(box(.4, 3.2, .4, c, .05), x, 2.8, z));
+  for (const y of [2.2, 3.0, 3.8]) { for (const z of [-8, 4]) S.add(at(box(12, .08, .08, '#e23b3b', .02), 0, y, z)); for (const x of [-6, 6]) S.add(at(box(.08, .08, 12, '#e23b3b', .02), x, y, -2)); }
+  for (let i = 0; i < 3; i++) S.add(at(box(2, .4, 1, '#333', .03), 7.4 + i * .0, .2 + i * .4, 5.4 - i * .9));
+  const cols = ['#e23b3b', '#3b8cff', '#ffcf3b', '#2fb36b', '#b06cff', '#ff7a3d', '#ffffff', '#222'];
+  for (let r = 0; r < 4; r++) { S.add(at(box(36, .6, 2, '#3a3d4a', .03), 0, .3 + r * 1.2, -12.5 - r * 2)); for (let i = 0; i < 26; i++) { const p = crowdPerson(cols[(i * 3 + r) % 8]); p.position.set(-16 + i * 1.3 + (r % 2) * .5, .6 + r * 1.2, -12.5 - r * 2); S.add(p); } }
+  for (const sx of [-1, 1]) for (let r = 0; r < 3; r++) { S.add(at(box(2, .6, 22, '#3a3d4a', .03), sx * (11 + r * 2), .3 + r * 1.2, -1)); for (let i = 0; i < 14; i++) { const p = crowdPerson(cols[(i + r) % 8]); p.position.set(sx * (11 + r * 2), .6 + r * 1.2, -11 + i * 1.5); p.rotation.y = -sx * Math.PI / 2; S.add(p); } }
+  S.add(at(box(40, 14, .4, '#1d2238', 0), 0, 7, -21)); const bn = signPlane('🥊 CHARITY OPEN CHALLENGE 🥊', 16, 2, '#c62f3a', '#ffffff', 100); bn.position.set(0, 11, -20.7); S.add(bn);
+  for (const x of [-8, 0, 8]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.6, 10, 8), new THREE.MeshStandardMaterial({ color: '#fff8d0', emissive: '#fff3b0', emissiveIntensity: 1 })); l.position.set(x, 14, -2); S.add(l); }
+  S.add(at(box(2.4, 1.1, 1.2, '#555', .05), -8.5, .55, 6.5)); S.add(at(box(.8, .6, .6, '#e23b3b', .05), -8.5, 1.4, 6.5));
+  gChars(set); return set; }
+// GYM: mats floor, heavy bags at x -9/-6 z -7, small training ring at (5,-4) floor top .6 x 1..9 z -8..0, mirror wall back, sign
+function gGym() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene; S.background = new THREE.Color('#2a2f3a');
+  lights(S, { sunPos: [-6, 18, 10], sunI: 1.5, hemi: 1.4, shadowSize: 20 });
+  S.add(at(plane(34, 30, mat('#3a3f4a')), 0, 0, 0)); S.add(at(plane(14, 10, mat('#c62f3a', { r: .9 })), -6, .01, -3));
+  S.add(at(box(34, 11, .4, '#8a8f9a', 0), 0, 5.5, -12)); S.add(at(box(.4, 11, 30, '#7a7f8a', 0), -15, 5.5, 0));
+  S.add(at(box(14, 5, .1, '#cfe6ff', .02), -4, 4, -11.75)); const sg = signPlane('BOXING CLUB · 6 AM', 10, 1.4, '#111', '#ffcf3b', 100); sg.position.set(4, 8.6, -11.75); S.add(sg);
+  for (const x of [-11, -8, -5]) { S.add(at(box(.08, 3, .08, '#222', .01), x, 8.5, -7)); const b = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 3.2, 14), mat('#7a1f1f')); b.position.set(x, 5.4, -7); S.add(cast(b)); }
+  S.add(at(box(8, .6, 8, '#1c1c24', .05), 5, .3, -4)); S.add(at(box(7.8, .02, 7.8, '#2f5bb8', .1), 5, .61, -4));
+  for (const [x, z] of [[1, -8], [9, -8], [1, 0], [9, 0]]) S.add(at(box(.3, 2.6, .3, '#ddd', .05), x, 1.9, z)); for (const y of [1.6, 2.4, 3.2]) { for (const z of [-8, 0]) S.add(at(box(8, .07, .07, '#e23b3b', .02), 5, y, z)); for (const x of [1, 9]) S.add(at(box(.07, .07, 8, '#e23b3b', .02), x, y, -4)); }
+  S.add(at(box(5, 1.6, 1.2, '#5a3a22', .05), -10, .8, 4)); for (let i = 0; i < 5; i++) S.add(at(box(.6, .5, .6, '#222', .05), -12 + i * 1.1, 1.85, 4));
+  gChars(set); return set; }
+export const RING_BUILD = {
+  arena: () => gArena(false), gym: gGym, dorm: () => gChars(campDorm(false)), dormN: () => gChars(campDorm(true)), quad: () => gChars(campQuad('day')), dark: () => gChars(campDark()), lib: () => gChars(campLib()),
+};

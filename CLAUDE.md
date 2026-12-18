@@ -38,7 +38,7 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 4. **Plan the sections** (about 1 min each): `python3 tools/plan.py projects/NAME`. Then for every line: `python3 tools/section.py projects/NAME N A B`.
 5. **Build the sets and cast for the story:**
    - Edit `projects/NAME/web0/sets.js`: append a new section with `Object.assign(CAST, {...})` and set builders. Copy the CAMPUS section at the end of `sets.js` as the template; it also shows how to reuse old sets such as buildCafe, buildClass, mafLib, mafGym, buildRoom, buildBath and mafStairs.
-   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.WREN_BUILD`; `SB.WHISPER_BUILD` is the Whisper video's map; `SB.LIFT_BUILD` is the Elevator video's map; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
+   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.RING_BUILD`; `SB.WREN_BUILD` is the Wren video's map; `SB.WHISPER_BUILD` is the Whisper video's map; `SB.LIFT_BUILD` is the Elevator video's map; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
 6. **Write the shots:** write `projects/NAME/pN/web/shots.js` for every section.
    - Copy the format from `example/countdown/shots_pN.js` (a full finished 10:56 video).
    - `T(i, f)` is a time inside segment i, and `E(i)` is its end.
@@ -91,6 +91,11 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 - **Cafeteria-owner helpers (added with the "Wren" video):**
   - `sets.js` WREN section (`WREN_BUILD`): `caf` / `cafR` (cafeteria: counter at z -6, tables at (±5, 1.5) and (±5, 7)), `gala` (ballroom with stage at z -8), `dean`, `back` (offices), plus dorm, quad, lecture, lib, dark; props `steamerOld`, `steamerNew`, `bnote` (black notebook), `tray`, `soup`, `spill`, `folder`, `photo`, `knife`, `toast`.
   - Staging that works (`example/wren/wr.js`): server behind the counter `WR()`; counter conversation `WRT()` + `CUS()` with camera `TALK` (the customer is cheated toward the camera so both faces show); seated diners `SEAT(x)` on the north bench facing the camera, wide camera `CAF`.
+- **Boxing helpers (added with the "Ring" video):**
+  - `sets.js` RING section (`RING_BUILD`): `arena` (ring floor top y 1.2, x -6..6, z -8..4, crowd bleachers), `gym` (heavy bags, training ring floor y .6 at (5,-4)); props: gloves `rgL/rgR` (red), `ngL/ngR` (blue), `xgL/xgR` (black), June's pads `padL/padR`, `hcam` (handheld camera), `belt`, `wraps`, `wbottle`, `ice`, `skip` (rope).
+  - Staging (`example/ring/gr.js`): fighters `RH()` / `NO()` cheated toward the camera, cameras `RING`, `RINGC`, `WIDE`; gloves via `GL(who, 'r'|'n'|'x')`.
+  - Character names must not clash with older CAST names (an old `noah` exists; this video uses `noahF` / `noahB`).
+  - `KEEP_GAP` pauses never exceed the real pause, so a long gap (0.4 s) is safe for a short voice-over.
 - **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
 - **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
 - **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.

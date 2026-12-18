@@ -10,7 +10,7 @@ segs=[];cur=0.0
 for a,b in sil:
     if a<=0.01: cur=max(cur,b-0.03); continue
     if b>=dur-0.01: segs.append((cur,a+0.05)); cur=None; break
-    half=KEEP_GAP/2
+    half=min(KEEP_GAP,b-a)/2   # never longer than the real pause (no overlap)
     segs.append((cur,a+half)); cur=b-half
 if cur is not None: segs.append((cur,dur))
 f=''.join(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.008,afade=t=out:st={b-a-0.008:.4f}:d=0.008[s{i}];" for i,(a,b) in enumerate(segs))
