@@ -10,7 +10,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, W / H, .1, 600);
-const BUILD = SB.FREEZE_BUILD;
+const BUILD = SB.LIFT_BUILD;
 const BUILD_OLD = { front: SB.mafFront, street: SB.mafStreet, room: SB.mafRoom, roomN: SB.mafRoomN, hall: SB.mafHall, class: SB.mafClass, cafe: SB.mafCafe, night: SB.mafNight, kitchen: SB.mafKitchen, stairs: SB.mafStairs, gym: SB.mafGym, lib: SB.mafLib };
 const SETS = {};
 for (const n of new Set(SHOTS.map(s => s.set))) SETS[n] = BUILD[n]();

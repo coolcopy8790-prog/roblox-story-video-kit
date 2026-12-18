@@ -2524,3 +2524,47 @@ export function fFair() { const set = campQuad('sunset'); const S = set.scene;
   set.items = set.items || {}; return fChars(set); }
 export function fDark() { return fChars(campDark()); }
 export const FREEZE_BUILD = { cafe: () => fCafe(false), dining: () => fCafe(true), lecture: fLecture, lib: fLib, quad: () => fQuad('day'), quadG: () => fQuad('grey'), quadN: () => fQuad('sunset'), field: fField, studio: () => fStudio(false), studioN: () => fStudio(true), pipe: fPipe, roof: fRoof, kitchen: fKitchen, fair: fFair, street: fStreet, dorm: () => fDorm(false), dark: fDark };
+
+// ================= LIFT (elevator story: Arman & Zara) =================
+Object.assign(CAST, {
+  arman: { skin: '#c99a72', shirt: '#2a7f8f', hood: '#22707e', pants: '#2c3446', hair: '#1b1410', hairStyle: 'short', shoes: '#ffffff', backpack: '#e8a317', seed: 301, scale: .95 },
+  zara: { skin: '#d8a57e', shirt: '#e8c547', sleeve: '#f2f2f2', pants: '#3a3f5c', hair: '#1b0f0a', hairStyle: 'long', earrings: true, shoes: '#c0392b', seed: 302, scale: .9 },
+  kabir: { skin: '#b07850', shirt: '#ff7a3d', pants: '#2a3350', hair: '#141414', hairStyle: 'curly', shoes: '#ffffff', seed: 303, scale: 1.0 },
+  hamza: { skin: '#c68e5e', shirt: '#1f3a6a', sleeve: '#1f3a6a', shirtTrim: '#ffffff', pants: '#1f2a44', hair: '#141414', hairStyle: 'short', beard: true, shoes: '#2a1a12', seed: 304, scale: 1.2 },
+  salim: { skin: '#b07850', shirt: '#5a7a9a', pants: '#3a4a5a', hair: '#3a3a3a', hairStyle: 'cap', cap: '#e8a317', mustache: true, shoes: '#222', seed: 305, scale: 1.05 },
+  guard: { skin: '#e2b08a', shirt: '#22303f', sleeve: '#22303f', pants: '#22303f', hair: '#3a2a1a', hairStyle: 'cap', cap: '#22303f', shoes: '#111', seed: 306, scale: 1.1 },
+  interviewer: { skin: '#f1c9a5', shirt: '#6a4a8a', pants: '#3a3a3a', hair: '#6b3a1a', hairStyle: 'bun', glasses: true, shoes: '#222', seed: 307, scale: 1.0 },
+});
+const LCAST = ['arman', 'zara', 'kabir', 'hamza', 'salim', 'guard', 'interviewer', ...EXTRA];
+function lChars(set) { campChars(set, LCAST); if (!set.items.cup) campItems(set); fItems(set); lItems(set); return set; }
+function makeBiscuits() { const g = new THREE.Group(); g.add(at(box(.9, .28, .5, '#d62828', .06), 0, 0, 0)); for (let i = 0; i < 3; i++) g.add(at(box(.3, .06, .3, '#d9a35f', .03), -.25 + i * .25, .18, 0)); return cast(g); }
+function makeCard2(txt) { const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.PlaneGeometry(.9, .65), new THREE.MeshStandardMaterial({ map: canvasTex(256, 186, (c, w, h) => { c.fillStyle = '#fff6e8'; c.fillRect(0, 0, w, h); c.font = '90px serif'; c.textAlign = 'center'; c.fillText('🧁', w / 2, 110); c.fillStyle = '#d2343b'; c.font = '26px sans-serif'; c.fillText(txt, w / 2, 165); }), side: THREE.DoubleSide })); g.add(m); return g; }
+function makePortfolio() { const g = new THREE.Group(); g.add(at(box(1.6, 1.2, .1, '#2b2b33', .03), 0, 0, 0)); g.add(at(box(.3, .12, .12, '#888', .02), 0, .66, 0)); return cast(g); }
+function makeTote() { const g = new THREE.Group(); g.add(at(box(.9, 1.0, .35, '#d9c7a0', .05), 0, 0, 0)); g.add(at(box(.08, .5, .08, '#b0a080', .02), -.25, .7, 0)); g.add(at(box(.08, .5, .08, '#b0a080', .02), .25, .7, 0)); for (let i = 0; i < 4; i++) g.add(at(box(.08, .5, .08, ['#ff4d6d', '#3b8cff', '#ffcf3b', '#2fb36b'][i], .01), -.2 + i * .13, .55, 0)); return cast(g); }
+function makeKeys() { const g = new THREE.Group(); const r = new THREE.Mesh(new THREE.TorusGeometry(.15, .03, 6, 14), mat('#c9ced6')); g.add(r); for (let i = 0; i < 3; i++) g.add(at(box(.05, .3, .02, '#d4af37', .01), -.08 + i * .08, -.25, 0)); return cast(g); }
+function lItems(set) {
+  item(set, 'biscuits', makeBiscuits(), [0, 0, 0]); item(set, 'mint', box(.2, .05, .2, '#ffffff', .03), [0, 0, 0]); item(set, 'water', makeShake('#7fc8ff'), [0, 0, 0]);
+  item(set, 'portfolio', makePortfolio(), [0, 0, 0]); item(set, 'tote', makeTote(), [0, 0, 0]); item(set, 'keys', makeKeys(), [0, 0, 0]);
+  item(set, 'cardA', makeCard2('"You make ordinary days..."'), [0, 0, 0]); item(set, 'cardB', makeCard2('Have a great day!'), [0, 0, 0]);
+  item(set, 'phone2', makePhone(), [0, 0, 0]); item(set, 'snacks', makeBag(), [0, 0, 0]); item(set, 'laptop2', box(1.2, .08, .8, '#3a3a40', .02), [0, 0, 0]);
+}
+// ELEVATOR: interior 10 wide (x -5..5), back wall z -3.5, open front at z +3.5 (camera side); floor y 0, ceiling y 9
+// modes: 'on' normal light, 'amber' emergency bulb, 'dark' nearly black
+export function lLift(mode = 'amber') { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene;
+  S.background = new THREE.Color(mode === 'on' ? '#2a2f38' : '#07080b');
+  const amb = mode === 'on' ? { sunI: 1.3, hemi: 1.4, sun: '#ffffff', sky: '#f4f8ff', ground: '#6a6a70' } : mode === 'amber' ? { sunI: .45, hemi: .55, sun: '#ffb24a', sky: '#ffb24a', ground: '#3a2410' } : { sunI: .35, hemi: .4, sun: '#8090b0', sky: '#5060a0', ground: '#202020' };
+  lights(S, { sunPos: [2, 8.6, 6], shadowSize: 10, ...amb });
+  if (mode !== 'dark') { const bl = new THREE.PointLight(mode === 'on' ? '#ffffff' : '#ffa030', mode === 'on' ? 30 : 26, 16, 1.4); bl.position.set(0, 8.3, 0); S.add(bl); }
+  const steel = new THREE.MeshStandardMaterial({ color: '#9aa2ae', metalness: .75, roughness: .35 }); const steel2 = new THREE.MeshStandardMaterial({ color: '#7d8592', metalness: .75, roughness: .4 });
+  S.add(at(box(10.4, .3, 7.4, '#3a3a40', .02), 0, -.15, 0));
+  S.add(at(box(10.4, 9, .3, steel, 0), 0, 4.5, -3.6)); S.add(at(box(.3, 9, 7.4, steel2, 0), -5.2, 4.5, 0)); S.add(at(box(.3, 9, 7.4, steel2, 0), 5.2, 4.5, 0)); S.add(at(box(10.4, .3, 7.4, '#5a6068', 0), 0, 9.1, 0));
+  for (const x of [-5.02, 5.02]) S.add(at(box(.1, .2, 7, '#c9ced6', .03), x, 3.2, 0)); S.add(at(box(10, .2, .1, '#c9ced6', .03), 0, 3.2, -3.42));
+  const bulb = new THREE.Mesh(new THREE.BoxGeometry(2, .2, 1.2), new THREE.MeshStandardMaterial({ color: mode === 'on' ? '#ffffff' : mode === 'amber' ? '#ffb24a' : '#333', emissive: mode === 'on' ? '#ffffff' : mode === 'amber' ? '#ff9a20' : '#000', emissiveIntensity: mode === 'dark' ? 0 : 1 })); bulb.position.set(0, 8.9, 0); S.add(bulb);
+  // control panel on right wall + floor display above back wall
+  S.add(at(box(.12, 3, 1.4, '#2a2a30', .05), 5.0, 4.2, -1.6)); for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .06, 12), new THREE.MeshStandardMaterial({ color: i === 5 ? '#d62828' : '#d8d8d8', emissive: i === 5 ? '#ff2020' : '#000', emissiveIntensity: .4 })); b.rotation.z = Math.PI / 2; b.position.set(4.92, 3.4 + Math.floor(i / 2) * .5, -2 + (i % 2) * .6); S.add(b); }
+  const spk = new THREE.Mesh(new THREE.CircleGeometry(.35, 16), mat('#111')); spk.position.set(4.92, 5.3, -1.6); spk.rotation.y = -Math.PI / 2; S.add(spk);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .8), new THREE.MeshStandardMaterial({ map: textTex('3 ▸ 4', { bg: '#120a04', fg: '#ff5a1f', size: 100, w: 384, h: 140 }), emissive: '#ff3a10', emissiveIntensity: mode === 'dark' ? .2 : .6 })); disp.position.set(0, 7.9, -3.44); S.add(disp);
+  set.items = {}; return lChars(set); }
+export function lLobby() { const set = mafLib(); offAll(set); const S = set.scene; S.background = new THREE.Color('#1a2030'); nightify(S, .7); return lChars(set); }
+export function lStairs() { const set = mafStairs(); offAll(set); for (const k of ['trayF', 'fries', 'rice']) { set.items[k].visible = false; set.items[k].userData.def = false; } return lChars(set); }
+export const LIFT_BUILD = { lift: () => lLift('on'), liftA: () => lLift('amber'), liftD: () => lLift('dark'), lobby: lLobby, lib: () => lChars(campLib()), quad: () => lChars(campQuad('day')), quadR: () => lChars(campQuad('grey')), dorm: () => lChars(campDorm(false)), lecture: () => { const s = campLecture(); fBoards(s, { tour: boardTex(['CAMPUS TOUR', 'WELCOME FRESHMEN!']), door: boardTex(['ROOM 204', 'LOCKED OUT 🔒']) }); return lChars(s); }, stairs: lStairs, pipe: () => { const s = fPipe(); lItems(s); campChars(s, LCAST); return s; }, studio: () => lChars(campSketch()), dark: () => lChars(campDark()) };
