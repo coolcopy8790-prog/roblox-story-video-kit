@@ -2587,3 +2587,56 @@ export const WHISPER_BUILD = {
   hall: () => { const s = buildHall(); offAll(s); s.items = s.items || {}; return wChars(s); },
   dorm: () => wChars(campDorm(false)), dormN: () => wChars(campDorm(true)), quad: () => wChars(campQuad('day')), studio: () => wChars(campSketch()), dark: () => wChars(campDark()),
 };
+// ================= WREN (cafeteria owner story: Eli Mercer & Wren Alvarez) =================
+Object.assign(CAST, {
+  wren: { skin: '#d9a07a', shirt: '#3d3d46', sleeve: '#d9a07a', pants: '#2a2a33', hair: '#1c1410', hairStyle: 'ponytail', apron: '#2e8b57', shoes: '#222', seed: 501, scale: .92 },
+  wrenB: { skin: '#d9a07a', shirt: '#1d2a44', sleeve: '#1d2a44', pants: '#1d2a44', hair: '#1c1410', hairStyle: 'ponytail', tie: '#f2f2f2', shoes: '#111', seed: 502, scale: .92 },
+  eli: { skin: '#c98d62', shirt: '#7a2b33', hood: '#6a222a', pants: '#3a3f4a', hair: '#3a2416', hairStyle: 'short', shoes: '#f2f2f2', backpack: '#2b4a7a', seed: 503, scale: .95 },
+  dev: { skin: '#8d5a3b', shirt: '#f2b134', sleeve: '#f2b134', pants: '#2a4a6a', hair: '#141414', hairStyle: 'curly', shoes: '#e23b3b', seed: 504, scale: .97 },
+  preston: { skin: '#f3d2b6', shirt: '#7fb6e8', sleeve: '#7fb6e8', pants: '#e8dcc0', hair: '#e3c15a', hairStyle: 'spiky', shoes: '#5a3a22', seed: 505, scale: 1.05 },
+  prestonT: { skin: '#f3d2b6', shirt: '#111111', sleeve: '#111111', pants: '#111111', hair: '#e3c15a', hairStyle: 'spiky', tie: '#111111', shoes: '#111', seed: 506, scale: 1.05 },
+  ortiz: { skin: '#c9905e', shirt: '#ffffff', sleeve: '#ffffff', pants: '#3a3a3a', hair: '#2a2a2a', hairStyle: 'short', mustache: true, apron: '#f4f4f4', shoes: '#222', seed: 507, scale: 1.06 },
+  lang: { skin: '#f0d0b4', shirt: '#8a6a44', sleeve: '#8a6a44', pants: '#4a3a2a', hair: '#9a9a9a', hairStyle: 'bald', beard: true, glasses: true, tie: '#3a4a6a', shoes: '#3a2a1a', seed: 508, scale: 1.02 },
+  pres: { skin: '#e8c4a0', shirt: '#1f2a44', sleeve: '#1f2a44', pants: '#1f2a44', hair: '#bbbbbb', hairStyle: 'short', tie: '#c62f3a', shoes: '#111', seed: 509, scale: 1.03 },
+  pfA: { skin: '#f0c8a0', shirt: '#ff8fb1', sleeve: '#ff8fb1', pants: '#e8e8e8', hair: '#8a5a2a', hairStyle: 'long', shoes: '#fff', seed: 510 },
+  pfB: { skin: '#e8b88a', shirt: '#2fb36b', sleeve: '#2fb36b', pants: '#1f2a44', hair: '#3a2416', hairStyle: 'cap', shoes: '#fff', seed: 511 },
+});
+const RCAST = ['wren', 'wrenB', 'eli', 'dev', 'preston', 'prestonT', 'ortiz', 'lang', 'pres', 'pfA', 'pfB', ...EXTRA];
+function makeSteamer(nw) { const g = new THREE.Group(); g.add(at(box(2.4, 1.4, 1.4, nw ? '#d8dde4' : '#8a8f86', .06), 0, .7, 0)); g.add(at(box(2.5, .15, 1.5, nw ? '#ffffff' : '#6e736a', .03), 0, 1.45, 0)); for (const x of [-.6, .6]) g.add(at(box(.3, .3, .05, nw ? '#2fb36b' : '#c0392b', .05), x, .8, .72)); if (nw) { const s = new THREE.Mesh(new THREE.PlaneGeometry(.9, .35), new THREE.MeshStandardMaterial({ map: textTex('WARRANTY ✓', { bg: '#2fb36b', fg: '#fff', size: 60, w: 400, h: 150 }) })); s.position.set(0, .35, .72); g.add(s); } else { g.add(at(box(.5, .08, .5, '#5a6a7a', .02), .9, .04, .6)); } return cast(g); }
+function rMakeTray(c = '#e86a3b') { const g = new THREE.Group(); g.add(at(box(1.2, .08, .85, c, .03), 0, 0, 0)); g.add(at(box(.35, .2, .35, '#ffe08a', .05), -.25, .12, 0)); g.add(at(box(.3, .3, .3, '#ffffff', .05), .3, .16, .1)); return cast(g); }
+function makeFolder() { const g = new THREE.Group(); g.add(at(box(1.1, .06, .85, '#e9d9a8', .02), 0, 0, 0)); const s = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), new THREE.MeshStandardMaterial({ map: textTex('CONFIDENTIAL', { bg: '#e9d9a8', fg: '#c0392b', size: 60, w: 420, h: 140 }) })); s.rotation.x = -Math.PI / 2; s.position.set(0, .04, 0); g.add(s); return cast(g); }
+function makePhoto() { const g = new THREE.Group(); g.add(at(box(.9, .04, .7, '#ffffff', .02), 0, 0, 0)); const p = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshStandardMaterial({ map: textTex('👩🏽‍💼 🤝 👔', { bg: '#9cc3e8', fg: '#111', size: 70, w: 320, h: 200 }) })); p.rotation.x = -Math.PI / 2; p.position.set(0, .03, -.05); g.add(p); return cast(g); }
+function rItems(set) { item(set, 'steamerOld', makeSteamer(false), [0, 0, 0]); item(set, 'steamerNew', makeSteamer(true), [0, 0, 0]); item(set, 'bnote', box(.32, .06, .45, '#141414', .03), [0, 0, 0]); item(set, 'tray', rMakeTray(), [0, 0, 0]); item(set, 'tray2', rMakeTray('#3b8cff'), [0, 0, 0]); item(set, 'soup', (() => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.CylinderGeometry(.3, .2, .3, 14), mat('#ffffff'))); const s = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .04, 14), mat('#e2a13b')); s.position.y = .13; g.add(s); return cast(g); })(), [0, 0, 0]); item(set, 'spill', at(box(1.4, .03, .9, '#e2a13b', .3), 0, 0, 0), [0, 0, 0]); item(set, 'folder', makeFolder(), [0, 0, 0]); item(set, 'photo', makePhoto(), [0, 0, 0]); item(set, 'knife', box(.06, .04, .7, '#cfcfcf', .01), [0, 0, 0]); item(set, 'toast', box(.4, .08, .4, '#d9a35a', .05), [0, 0, 0]); }
+function rChars(set) { campChars(set, RCAST); if (!set.items.cup) campItems(set); fItems(set); lItems(set); wItems(set); rItems(set); return set; }
+// CAFETERIA: back wall z -12, serving counter at z -6 (x -7..7, top 2.7); servers stand at z -7.6 facing +z; line at z -4.3; tables at (±5, 1.5) and (±5, 7)
+function rCafe(rain = false) { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene; S.background = new THREE.Color(rain ? '#9aa6b4' : '#fff2d6');
+  lights(S, { sunPos: [-8, 18, 12], sunI: rain ? 1.4 : 2.0, hemi: rain ? 1.3 : 1.55, shadowSize: 22 });
+  const ft = tileTex('#f4f1e8', '#d8c8a8', 2); ft.repeat.set(14, 12); S.add(at(plane(34, 30, texMat(ft)), 0, 0, 0));
+  S.add(at(box(34, 11, .4, '#f3d9a4', 0), 0, 5.5, -12)); S.add(at(box(.4, 11, 30, '#f7e6be', 0), -15, 5.5, 0));
+  for (const z of [-6, 2]) S.add(at(new THREE.Mesh(new THREE.PlaneGeometry(4, 3.2), new THREE.MeshBasicMaterial({ color: rain ? '#6c7a8c' : '#bfe9ff' })), -14.75, 5.4, z, Math.PI / 2));
+  const sg = signPlane('BRIARWOOD CAFETERIA', 10, 1.5, '#1d3557', '#ffe9c0', 100); sg.position.set(0, 8.4, -11.75); S.add(sg);
+  const mb = signPlane('BREAKFAST · EGGS · TOAST · COFFEE', 9, 1.1, '#2a2a2a', '#ffffff', 70); mb.position.set(0, 6.6, -11.75); S.add(mb);
+  S.add(at(box(14, 2.6, 1.8, '#c9ced6', .08), 0, 1.3, -6)); S.add(at(box(14.4, .2, 2.0, '#8a96a3', .04), 0, 2.7, -6));
+  for (let x = -6; x <= 0; x += 2) S.add(at(box(1.6, .4, 1.2, ['#ffcf3b', '#e8743b', '#7cc76b', '#c48a4a'][(x + 6) / 2], .1), x, 2.95, -6));
+  S.add(at(box(1.4, 1.8, 1.1, '#2a2a2a', .1), 6.2, 3.7, -6.2)); S.add(at(box(.25, .4, .25, '#aaa', .02), 6.2, 3.0, -5.6));
+  S.add(at(box(14, 1.2, .6, '#b8bec6', .05), 0, 4.2, -11.6)); S.add(at(box(14, .15, 1.2, '#9aa2ac', .03), 0, 4.85, -11.3));
+  for (const [x, z] of [[-5, 1.5], [5, 1.5], [-5, 7], [5, 7]]) { S.add(at(box(5.5, .25, 2.4, '#f2f2f2', .05), x, 2.4, z)); for (const dx of [-2.2, 2.2]) S.add(at(box(.3, 2.3, 1.6, '#7a8794', .03), x + dx, 1.15, z)); for (const dz of [-1.75, 1.75]) S.add(at(box(5.5, .22, 1.0, '#3b8cff', .05), x, 1.6, z + dz)); }
+  rChars(set); return set; }
+// GALA: ballroom; stage at z -8 (top y .8, x -7..7) with WINTER GALA banner; round tables at (±6, 1) and (±6, 7); chandeliers
+function rGala() { const set = { scene: new THREE.Scene(), chars: {}, items: {} }, S = set.scene; S.background = new THREE.Color('#141a33');
+  lights(S, { sunPos: [-6, 18, 10], sunI: 1.5, hemi: 1.3, shadowSize: 22 });
+  S.add(at(plane(40, 34, mat('#5a2a3a', { r: .9 })), 0, 0, 0)); S.add(at(box(40, 14, .4, '#2a2f5a', 0), 0, 7, -12)); S.add(at(box(.4, 14, 34, '#262b52', 0), -16, 7, 0));
+  S.add(at(box(14, .8, 4.5, '#3a2030', .05), 0, .4, -9)); S.add(at(box(14.2, .1, 4.6, '#d4af37', .02), 0, .85, -9));
+  const bn = signPlane('❄ BRIARWOOD WINTER GALA ❄', 12, 1.6, '#d4af37', '#141a33', 100); bn.position.set(0, 8.2, -11.75); S.add(bn);
+  S.add(at(box(6, 3.4, .1, '#e8f0ff', .02), 4.5, 4.4, -11.7)); S.add(at(box(1.2, 1.6, .8, '#5a3a22', .05), -3, 1.6, -8.4));
+  for (const [x, z] of [[-6, 1], [6, 1], [-6, 7], [6, 7]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, .2, 24), mat('#f4f4f4')); t.position.set(x, 2.4, z); S.add(cast(t)); S.add(at(box(.4, 2.3, .4, '#888', .02), x, 1.15, z)); const c = new THREE.Mesh(new THREE.SphereGeometry(.25, 10, 8), mat('#d4af37')); c.position.set(x, 2.7, z); S.add(c); }
+  for (const x of [-7, 0, 7]) { const ch = new THREE.Mesh(new THREE.SphereGeometry(.7, 12, 10), new THREE.MeshStandardMaterial({ color: '#fff4c0', emissive: '#ffe38a', emissiveIntensity: .9 })); ch.position.set(x, 11, -2); S.add(ch); }
+  for (let i = 0; i < 30; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 4), new THREE.MeshBasicMaterial({ color: '#ffffff' })); s.position.set(-15 + Math.random() * 30, 9 + Math.random() * 4, -11.7); S.add(s); }
+  rChars(set); return set; }
+function rOffice(sign) { const s = swOffice(); const S = s.scene; const sg = signPlane(sign, 6, 1.2, '#2b3a67', '#ffffff', 80); sg.position.set(0, 7.6, -5.7); S.add(sg); return rChars(s); }
+export const WREN_BUILD = {
+  caf: () => rCafe(false), cafR: () => rCafe(true), gala: rGala, dean: () => rOffice("DEAN'S OFFICE"), back: () => rOffice('STAFF ONLY · OFFICE'),
+  dorm: () => rChars(campDorm(false)), dormN: () => rChars(campDorm(true)), quad: () => rChars(campQuad('day')), quadR: () => rChars(campQuad('grey')),
+  lecture: () => { const s = campLecture(); fBoards(s, { stats: boardTex(['STATISTICS 201', 'MIDTERM REVIEW']), policy: boardTex(['PUBLIC POLICY', 'HOW SYSTEMS WORK']) }); return rChars(s); },
+  lib: () => rChars(campLib()), dark: () => rChars(campDark()),
+};

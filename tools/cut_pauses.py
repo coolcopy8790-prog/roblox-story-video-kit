@@ -1,6 +1,6 @@
-import subprocess,re,json,sys
+import subprocess,re,json,sys,os
 src,dst=sys.argv[1],sys.argv[2]
-KEEP_GAP=0.12   # har pause ko itna chhota kar do (seconds)
+KEEP_GAP=float(os.environ.get('KEEP_GAP', 0.12))   # har pause ko itna chhota kar do (seconds); a longer gap stretches a short voice-over
 out=subprocess.run(['ffmpeg','-hide_banner','-i',src,'-af','silencedetect=noise=-38dB:d=0.18','-f','null','-'],capture_output=True,text=True).stderr
 dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',src]))
 st=[float(x) for x in re.findall(r'silence_start: ([\d.]+)',out)]

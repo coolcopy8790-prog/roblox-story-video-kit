@@ -38,7 +38,7 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 4. **Plan the sections** (about 1 min each): `python3 tools/plan.py projects/NAME`. Then for every line: `python3 tools/section.py projects/NAME N A B`.
 5. **Build the sets and cast for the story:**
    - Edit `projects/NAME/web0/sets.js`: append a new section with `Object.assign(CAST, {...})` and set builders. Copy the CAMPUS section at the end of `sets.js` as the template; it also shows how to reuse old sets such as buildCafe, buildClass, mafLib, mafGym, buildRoom, buildBath and mafStairs.
-   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.WHISPER_BUILD`; `SB.LIFT_BUILD` is the Elevator video's map; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
+   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.WREN_BUILD`; `SB.WHISPER_BUILD` is the Whisper video's map; `SB.LIFT_BUILD` is the Elevator video's map; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
 6. **Write the shots:** write `projects/NAME/pN/web/shots.js` for every section.
    - Copy the format from `example/countdown/shots_pN.js` (a full finished 10:56 video).
    - `T(i, f)` is a time inside segment i, and `E(i)` is its end.
@@ -88,6 +88,9 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
     - Library: both seated on the north side of the open table, facing the camera: `NO()` / `SE()`; cameras `LIB2`, `CN`, `CS`, `LIBW`. A camera there cannot go past z ≈ 1.4 (a shelf stands at z 2).
     - Lecture: keep the front row (z -3.5) empty when the camera is at the board; use z 0 and 3.5 rows. For a presenter, put the camera at the back, high (`[-.6, 6.8, 5.2]` looking at z -5.6).
   - `example/whisper/` is a full 10:44 video built with them.
+- **Cafeteria-owner helpers (added with the "Wren" video):**
+  - `sets.js` WREN section (`WREN_BUILD`): `caf` / `cafR` (cafeteria: counter at z -6, tables at (±5, 1.5) and (±5, 7)), `gala` (ballroom with stage at z -8), `dean`, `back` (offices), plus dorm, quad, lecture, lib, dark; props `steamerOld`, `steamerNew`, `bnote` (black notebook), `tray`, `soup`, `spill`, `folder`, `photo`, `knife`, `toast`.
+  - Staging that works (`example/wren/wr.js`): server behind the counter `WR()`; counter conversation `WRT()` + `CUS()` with camera `TALK` (the customer is cheated toward the camera so both faces show); seated diners `SEAT(x)` on the north bench facing the camera, wide camera `CAF`.
 - **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
 - **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
 - **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.
