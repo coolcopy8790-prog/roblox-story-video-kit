@@ -2568,3 +2568,22 @@ export function lLift(mode = 'amber') { const set = { scene: new THREE.Scene(), 
 export function lLobby() { const set = mafLib(); offAll(set); const S = set.scene; S.background = new THREE.Color('#1a2030'); nightify(S, .7); return lChars(set); }
 export function lStairs() { const set = mafStairs(); offAll(set); for (const k of ['trayF', 'fries', 'rice']) { set.items[k].visible = false; set.items[k].userData.def = false; } return lChars(set); }
 export const LIFT_BUILD = { lift: () => lLift('on'), liftA: () => lLift('amber'), liftD: () => lLift('dark'), lobby: lLobby, lib: () => lChars(campLib()), quad: () => lChars(campQuad('day')), quadR: () => lChars(campQuad('grey')), dorm: () => lChars(campDorm(false)), lecture: () => { const s = campLecture(); fBoards(s, { tour: boardTex(['CAMPUS TOUR', 'WELCOME FRESHMEN!']), door: boardTex(['ROOM 204', 'LOCKED OUT 🔒']) }); return lChars(s); }, stairs: lStairs, pipe: () => { const s = fPipe(); lItems(s); campChars(s, LCAST); return s; }, studio: () => lChars(campSketch()), dark: () => lChars(campDark()) };
+
+// ================= WHISPER (thought-whisper story: Nolan & Serena) =================
+Object.assign(CAST, {
+  nolan: { skin: '#f1cfa8', shirt: '#4a6fa5', hood: '#3b5d8f', pants: '#3a3a3a', hair: '#6b3a1a', hairStyle: 'short', glasses: true, shoes: '#ffffff', backpack: '#2fb36b', seed: 401, scale: .95 },
+  serena: { skin: '#e8b48a', shirt: '#b8e0d2', sleeve: '#b8e0d2', pants: '#4a3a5c', hair: '#2a1610', hairStyle: 'braid', earrings: true, shoes: '#ffffff', seed: 402, scale: .9 },
+  victor: { skin: '#f1c9a5', shirt: '#c0392b', sleeve: '#8a1c1c', pants: '#1f2a44', hair: '#d9a441', hairStyle: 'spiky', shoes: '#111', seed: 403, scale: 1.08 },
+  mrsHart: { skin: '#f0d0b4', shirt: '#6a8a5a', pants: '#4a4a5a', hair: '#bbbbbb', hairStyle: 'bun', glasses: true, shoes: '#3a2a1a', seed: 404, scale: .98 },
+});
+const WCAST = ['nolan', 'serena', 'caleb', 'victor', 'mrsHart', 'prof', ...EXTRA];
+function makePlant() { const g = new THREE.Group(); g.add(at(box(1.1, 1.2, 1.1, '#b5523b', .1), 0, .6, 0)); for (let i = 0; i < 7; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.7, 8, 6), mat(i % 2 ? '#2f9a44' : '#3fae4f')); l.scale.set(.6, 1.4, .3); l.position.set(Math.sin(i) * .5, 2 + (i % 3) * .4, Math.cos(i * 1.7) * .4); l.rotation.z = Math.sin(i) * .5; g.add(l); } return cast(g); }
+function makeLounge() { const g = new THREE.Group(); g.add(at(box(3.4, .1, 2.4, '#e8e4da', .02), 0, 0, 0)); for (const [x, z, c] of [[-1, -.5, '#ff7a3d'], [-.4, -.5, '#ff7a3d'], [.8, .4, '#3b8cff'], [1.3, .4, '#3b8cff'], [-1, .6, '#2fb36b']]) g.add(at(box(.4, .3, .4, c, .05), x, .2, z)); g.add(at(box(1, .08, .6, '#c48a52', .02), 0, .25, 0)); for (const [x, z] of [[-1.4, -1], [1.4, 1], [1.4, -1]]) { g.add(at(box(.05, .6, .05, '#333', .01), x, .35, z)); g.add(at(box(.25, .15, .25, '#ffe9a0', .03, { extra: { emissive: '#ffd24a' } }), x, .7, z)); } return cast(g); }
+function wItems(set) { item(set, 'plant', makePlant(), [0, 0, 0]); item(set, 'lounge', makeLounge(), [0, 0, 0]); item(set, 'tea', makeCup('#f4e6d0'), [0, 0, 0]); item(set, 'headphones', (() => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.TorusGeometry(.55, .08, 8, 20, Math.PI), mat('#222')); g.add(b); for (const s of [-1, 1]) g.add(at(box(.25, .35, .3, '#333', .08), .55 * s, 0, 0)); return cast(g); })(), [0, 0, 0]); item(set, 'glue', box(.15, .45, .15, '#ffffff', .05), [0, 0, 0]); item(set, 'cart', box(2.2, 1.6, 1, '#8a5a3a', .05), [0, 0, 0]); }
+function wChars(set) { campChars(set, WCAST); if (!set.items.cup) campItems(set); fItems(set); lItems(set); wItems(set); return set; }
+export const WHISPER_BUILD = {
+  lib: () => wChars(campLib()), libN: () => { const s = campLib(); s.scene.background = new THREE.Color('#1a2030'); nightify(s.scene, .6); return wChars(s); },
+  lecture: () => { const s = campLecture(); fBoards(s, { design: boardTex(['DESIGN THEORY 210', 'WEEK 2: PRESENTATIONS']), lounge: boardTex(['STUDENT LOUNGE', 'REDESIGN PROPOSAL']) }); return wChars(s); },
+  hall: () => { const s = buildHall(); offAll(s); s.items = s.items || {}; return wChars(s); },
+  dorm: () => wChars(campDorm(false)), dormN: () => wChars(campDorm(true)), quad: () => wChars(campQuad('day')), studio: () => wChars(campSketch()), dark: () => wChars(campDark()),
+};

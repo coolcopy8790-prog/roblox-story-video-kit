@@ -38,7 +38,7 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 4. **Plan the sections** (about 1 min each): `python3 tools/plan.py projects/NAME`. Then for every line: `python3 tools/section.py projects/NAME N A B`.
 5. **Build the sets and cast for the story:**
    - Edit `projects/NAME/web0/sets.js`: append a new section with `Object.assign(CAST, {...})` and set builders. Copy the CAMPUS section at the end of `sets.js` as the template; it also shows how to reuse old sets such as buildCafe, buildClass, mafLib, mafGym, buildRoom, buildBath and mafStairs.
-   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.LIFT_BUILD`; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
+   - Then in `web0/main.js` set `const BUILD = SB.YOUR_BUILD_MAP;` (the engine currently points at `SB.WHISPER_BUILD`; `SB.LIFT_BUILD` is the Elevator video's map; `SB.FREEZE_BUILD` is the Freeze video's map; `SB.CAMPUS_BUILD` is the Countdown video's map).
 6. **Write the shots:** write `projects/NAME/pN/web/shots.js` for every section.
    - Copy the format from `example/countdown/shots_pN.js` (a full finished 10:56 video).
    - `T(i, f)` is a time inside segment i, and `E(i)` is its end.
@@ -79,6 +79,15 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
   - In `acts`, `freezeAt: t` holds a character's exact pose and position from time t (no blinking or talking), and `thawAt: t` releases it. `freezeAt: 0` means frozen from the start of the shot.
   - `...FRZ(a, b)` (from `h.js`) adds a cool blue tint, a vignette and a "⏸ 10…0" counter while time is paused.
   - `sets.js` has a FREEZE section (`FREEZE_BUILD`): kitchen, soccer field, architecture studio, pipe room, rooftop at night, street fair, physics lab boards, plus props (iced latte, floating droplets, frozen rain, stopwatch, peas, model, trophy, laptop). `example/freeze/` is a full 10:12 video built with them.
+- **Whisper-thought helpers (added with the "Whisper" video):**
+  - `TH(who, text, t0, t1, {dx})` shows a lavender thought cloud 💭 above a character, for a heard thought. `WH(who, text, t0, t1)` is a whisper bubble 🤫.
+  - Speech bubbles now wrap at about 880 px and stay inside the frame, so long lines are fine.
+  - `hand(who, 'H', [0, .6, 0])` attaches an item to the head (for example `headphones`).
+  - `sets.js` has a WHISPER section (`WHISPER_BUILD`): library `lib` / `libN` (night), `lecture` (boards `design`, `lounge`), `hall` (lockers), `dorm` / `dormN`, `quad`, `studio`, `dark`; props `plant`, `lounge` (model), `tea`, `headphones`, `glue`, `cart`.
+  - Staging that works (`example/whisper/wh.js`):
+    - Library: both seated on the north side of the open table, facing the camera: `NO()` / `SE()`; cameras `LIB2`, `CN`, `CS`, `LIBW`. A camera there cannot go past z ≈ 1.4 (a shelf stands at z 2).
+    - Lecture: keep the front row (z -3.5) empty when the camera is at the board; use z 0 and 3.5 rows. For a presenter, put the camera at the back, high (`[-.6, 6.8, 5.2]` looking at z -5.6).
+  - `example/whisper/` is a full 10:44 video built with them.
 - **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
 - **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
 - **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.

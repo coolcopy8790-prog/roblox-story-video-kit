@@ -10,7 +10,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, W / H, .1, 600);
-const BUILD = SB.LIFT_BUILD;
+const BUILD = SB.WHISPER_BUILD;
 const BUILD_OLD = { front: SB.mafFront, street: SB.mafStreet, room: SB.mafRoom, roomN: SB.mafRoomN, hall: SB.mafHall, class: SB.mafClass, cafe: SB.mafCafe, night: SB.mafNight, kitchen: SB.mafKitchen, stairs: SB.mafStairs, gym: SB.mafGym, lib: SB.mafLib };
 const SETS = {};
 for (const n of new Set(SHOTS.map(s => s.set))) SETS[n] = BUILD[n]();
@@ -77,7 +77,7 @@ function resolvePt(set, P) {
   if (Array.isArray(P)) return v3(P);
   if (P.body) { const c = set.chars[P.body]; c.root.updateMatrixWorld(true); return c.body.localToWorld(v3(P.off || [0, 0, 0])); }
   const c = set.chars[P.hand]; c.root.updateMatrixWorld(true);
-  return (P.side === 'R' ? c.armR : c.armL).hand.localToWorld(v3(P.off || [0, 0, 0]));
+  return (P.side === 'H' ? c.head : (P.side === 'R' ? c.armR : c.armL).hand).localToWorld(v3(P.off || [0, 0, 0]));
 }
 function setItems(set, shot, t) {
   for (const [n, m] of Object.entries(set.items || {})) {
@@ -235,7 +235,7 @@ function overlay(set, shot, t) {
     }
     if (o.k === 'bubble') {
       const c = set.chars[o.who], [x, y] = project(c.headTop().add(new THREE.Vector3(0, .5, 0)));
-      const bx = clamp(x, 330, W - 330), by = clamp(y, 260, H - 40);
+      const bx = clamp(x, 470, W - 470), by = clamp(y, 300, H - 40);
       const tail = clamp(x - bx, -200, 200);
       html += `<div class="bub" style="left:${bx}px;top:${by}px;transform:translate(-50%,-100%) translateY(-34px) scale(${popS})"><span>${o.text}</span><i style="left:calc(50% + ${tail}px)"></i></div>`;
     }
@@ -253,6 +253,12 @@ function overlay(set, shot, t) {
       const sc = (o.s ?? 1) * (lt < .2 ? lerp(.3, 1, lt / .2) : 1) * (1 + flash * .35), fs = Math.round(56 * sc);
       const col = zero ? '#ff4040' : (o.color || '#ffd23f'), glow = zero ? '#ff2020' : '#ffb000';
       html += `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-100%);opacity:${al};font-family:LG,sans-serif;font-size:${fs}px;color:${col};white-space:nowrap;padding:${fs * .12}px ${fs * .35}px;border:${Math.max(3, fs * .07)}px solid ${col};border-radius:${fs * .4}px;background:rgba(40,25,0,.55);text-shadow:0 0 ${fs * .3}px ${glow},0 0 ${fs * .6}px ${glow};box-shadow:0 0 ${fs * (.5 + flash)}px ${glow}, inset 0 0 ${fs * .3}px ${glow}">⏳ ${txt}</div>`;
+    }
+    if (o.k === 'thought') {
+      const c = set.chars[o.who], [x, y] = project(c.headTop().add(new THREE.Vector3(0, .5, 0)));
+      const bx = clamp(x + (o.dx ?? 120), 420, W - 420), by = clamp(y - 70, 300, H - 40);
+      html += `<div style="position:absolute;left:${bx}px;top:${by}px;transform:translate(-50%,-100%) scale(${popS});transform-origin:50% 100%;background:#f3eeff;border:6px solid #7a5cc4;border-radius:60px;padding:22px 42px 18px;font:italic 700 50px FR,sans-serif;color:#3a2a6a;max-width:1100px;text-align:center;box-shadow:0 0 30px rgba(150,110,255,.7),0 10px 0 rgba(0,0,0,.25)">💭 ${o.text}</div>`;
+      for (let i = 0; i < 3; i++) { const k = (i + 1) / 4, r = 14 + i * 7; html += `<div style="position:absolute;left:${lerp(x, bx, k)}px;top:${lerp(y - 10, by + 8, k)}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:#f3eeff;border:5px solid #7a5cc4;transform:translate(-50%,-50%);opacity:${popS}"></div>`; }
     }
     if (o.k === 'hearts') {
       const base = o.pt ? v3(o.pt) : set.chars[o.who].headTop().add(new THREE.Vector3(0, -.2, .3));

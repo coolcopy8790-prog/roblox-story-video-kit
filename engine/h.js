@@ -29,3 +29,6 @@ export const QM = (who, t0, t1) => ({ k: 'qmarks', who, t0, t1 });
 // ---- FREEZE (time pause) helpers ----
 // FRZ(a,b): cool blue tint + "⏸ 10..0" counter top-right while time is paused (spread over a..b)
 export const FRZ = (a, b, o = {}) => [{ k: 'tint', t0: a, t1: b, color: '#5a9cff', a: .16, fi: .12, fo: .12 }, { k: 'vig', t0: a, t1: b, color: 'rgba(20,40,90,.55)' }, { k: 'counter', t0: a, t1: b, a: 10, b: o.end ?? 0, fmt: '⏸ {n}', x: 90, y: 9, size: 66, color: '#bfe1ff', dur: Math.max(.2, b - a - .15) }];
+// ---- WHISPER-THOUGHT helpers ----
+export const TH = (who, text, t0, t1, o = {}) => ({ k: 'thought', who, text, t0, t1, ...o });
+export const WH = (who, text, t0, t1) => ({ k: 'bubble', who, text: `🤫 ${text}`, t0, t1 });
