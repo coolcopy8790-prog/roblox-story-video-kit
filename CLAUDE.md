@@ -99,3 +99,10 @@ The user makes Roblox-style story videos for YouTube. In a chat they send a voic
 - **Faces:** smile, happy, laugh, shock, scream, sad, worried, nervous, deadpan, smug, annoyed, determined, sleep, kiss, chomp.
 - **SFX names:** the keys of `SFX` in `tools/mix.py`, e.g. crash, alarm, heart, laugh, clap, ding, tick, rewind, magic, sting, slam, rain, crowd, paper, stamp, gulp, thump, shutter.
 - **Seated people:** use `y: 1.1` and pose `sit*` on benches and chairs. Each set's comments give the coordinates of its furniture.
+
+## v2 style (since 2026-12-22, "Love Bridge" sample — the user's current rules)
+- **Captions:** NO yellow labels / speech bubbles. One white word at a time at the bottom (`.cap` in index.html). Write `a/lines.txt` (one script line per cut segment), then `python3 tools/caps.py PROJECT` → `pN/web/caps.js`. `main.js` hides label/bubble/counter/thought overlays unless `keep: 1`.
+- **Motion:** `main.js` blends poses over 0.25 s and adds an always-alive layer (head look, sway, talking gestures). Still change poses every 0.5–0.8 s (`busy(a, b, [poses], step)` in `example/lovebridge/bh.js`) and move characters in most shots.
+- **Background:** `skyDome`, `cloud`, `pine`, `bush` helpers in sets.js (BRIDGE section: `BRIDGE_BUILD` = bridge, house, houseN).
+- **Audio:** `tools/final2.sh` uses `tools/mix2.py`: real SFX from facebookincubator/meta-open-sound (Oculus Audio Pack 01, CC BY 4.0 — credit it in the YouTube description) and real Meta Piano (CC0) soft music. Clone it to /home/user/facebookincubator/meta-open-sound first. Few SFX, only on-screen actions.
+- **Voice FX:** `tools/vfx.py PROJECT` with `PROJECT/vfx.json` (`mega`, `lily` = pitch up, `lloyd` = pitch down, `big` = echo) on cut segments.
