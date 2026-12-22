@@ -5,3 +5,11 @@ projects/
 *.mp3
 stills/
 __pycache__/
+projects/*/a/
+projects/*/out/
+projects/*/p*/out/
+projects/*/p*/stills/
+projects/*/*.mp4
+projects/*/voice_clean.wav
+projects/*/node_modules
+projects/*/p*/node_modules

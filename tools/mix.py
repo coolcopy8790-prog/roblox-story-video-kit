@@ -121,6 +121,12 @@ SFX.update({
  'slip': lambda: np.r_[sweep(400, 1800, .25) * np.sin(np.pi*T(.25)/.25) * .25, lp(noise(.2), 600) * env(.2, .002, 25) * 1.2],
  'rope': lambda: cat(*[bp(noise(.12), 600, 3000) * np.sin(np.pi*T(.12)/.12) * .35 for _ in range(6)], gap=.2),
 })
+SFX.update({
+ 'firework': lambda: np.r_[sweep(300, 1400, .35) * np.sin(np.pi*T(.35)/.35) * .06, lp(noise(.25), 900) * env(.25, .002, 18) * 1.4, np.zeros(int(.05*SR)), cat(*[hp(noise(.02), 2500) * env(.02, .001, 120) * (.35 - .02*i) for i in range(12)], gap=.05)],
+ 'slap': lambda: (bp(noise(.08), 900, 6000) * env(.08, .001, 70) * 1.2 + np.sin(2*np.pi*180*T(.08)) * env(.08, .001, 50) * .4),
+ 'cheer': lambda: bp(noise(3.0), 400, 4000) * np.minimum(T(3.0)/.2, 1) * np.minimum((3.0 - T(3.0))/1.2, 1) * (1 + .4*np.sin(2*np.pi*4.3*T(3.0)) + .25*np.sin(2*np.pi*9.1*T(3.0))) * .55 + cat(*[bp(noise(.05), 800, 4000) * env(.05, .001, 70) * .35 for i in range(18)], gap=.11)[:int(3.0*SR)].__add__(0) if False else bp(noise(3.0), 400, 4000) * np.minimum(T(3.0)/.2, 1) * np.minimum((3.0 - T(3.0))/1.2, 1) * (1 + .4*np.sin(2*np.pi*4.3*T(3.0)) + .25*np.sin(2*np.pi*9.1*T(3.0))) * .55,
+ 'flush': lambda: bp(noise(1.6), 250, 2500) * np.minimum(T(1.6)/.1, 1) * np.exp(-T(1.6) * 1.8) * (1 + .4*np.sin(2*np.pi*6*T(1.6))) * .6,
+})
 fx = np.zeros(N)
 for e in json.load(open('out/events.json')):
     s = SFX[e['type']](); i = int(e['t'] * SR); s = s[:N - i]; fx[i:i + len(s)] += s
@@ -129,6 +135,8 @@ import os
 bpm = 76; beat = 60 / bpm; mus = np.zeros(N)
 chords = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]]
 MOOD = open('mood.txt').read().strip() if os.path.exists('mood.txt') else 'soft'
+if MOOD == 'light':  # light, slow, warm: C G Am F at 68 bpm
+    bpm = 68; beat = 60 / bpm; chords = [[261.6, 329.6, 392.0], [196.0, 246.9, 293.7], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6]]
 def piano(f, d=1.6): t = T(d); return (np.sin(2*np.pi*f*t) + .35*np.sin(2*np.pi*2*f*t) + .12*np.sin(2*np.pi*3*f*t)) * env(d, .004, 2.6) / 1.5
 pl = {}
 def P(f):
