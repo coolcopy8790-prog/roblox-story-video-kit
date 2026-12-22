@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clamp, lerp, ease, seg, resetPose, pose, arcPts } from './lib.js';
 import * as SB from './sets.js';
 import { SHOTS, DUR } from './shots.js';
+import { CAPS } from './caps.js';
 
 const W = 1920, H = 1080;
 await document.fonts.load('80px LG'); await document.fonts.load('700 50px FR');
@@ -10,7 +11,7 @@ renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const camera = new THREE.PerspectiveCamera(40, W / H, .1, 600);
-const BUILD = SB.RING_BUILD;
+const BUILD = SB.BRIDGE_BUILD;
 const BUILD_OLD = { front: SB.mafFront, street: SB.mafStreet, room: SB.mafRoom, roomN: SB.mafRoomN, hall: SB.mafHall, class: SB.mafClass, cafe: SB.mafCafe, night: SB.mafNight, kitchen: SB.mafKitchen, stairs: SB.mafStairs, gym: SB.mafGym, lib: SB.mafLib };
 const SETS = {};
 for (const n of new Set(SHOTS.map(s => s.set))) SETS[n] = BUILD[n]();
@@ -30,6 +31,22 @@ function pick(list, t, t0) { let r = null; for (const e of list || []) { const e
 
 function project(p) { tmp.copy(p).project(camera); return [(tmp.x + 1) / 2 * W, (1 - tmp.y) / 2 * H, tmp.z]; }
 
+
+const LIE = new Set(['faceDown', 'lieSide', 'lieRaiseL', 'lieHangR', 'lieShiver', 'dive', 'sleep', 'sitSleep']);
+const FREE = new Set(['idle', 'talk', 'nervous', 'sad', 'stand', 'worried', 'sit', 'sitTalk', 'lookUp', 'lookDown', 'smug']);
+const PARTS = c => [c.body, c.neck, c.armL, c.armR, c.legL, c.legR];
+function snapPose(c) { return { r: PARTS(c).map(p => [p.rotation.x, p.rotation.y, p.rotation.z]), by: c.body.position.y, ry: c.root.position.y, rx: c.root.rotation.x, rz: c.root.rotation.z }; }
+function blendPose(c, S, k) { PARTS(c).forEach((p, i) => p.rotation.set(lerp(S.r[i][0], p.rotation.x, k), lerp(S.r[i][1], p.rotation.y, k), lerp(S.r[i][2], p.rotation.z, k)));
+  c.body.position.y = lerp(S.by, c.body.position.y, k); c.root.position.y = lerp(S.ry, c.root.position.y, k); c.root.rotation.x = lerp(S.rx, c.root.rotation.x, k); c.root.rotation.z = lerp(S.rz, c.root.rotation.z, k); }
+// always-alive layer: look around, weight shift, talking gestures, a small "pop" when a new pose starts
+function lively(c, t, lt, name, talking) { const sd = (c.o.seed || 0) * 1.37, s = Math.sin;
+  c.neck.rotation.y += s(t * 1.15 + sd) * .14 + s(t * 2.7 + sd) * .04; c.body.rotation.y += s(t * .8 + sd * 2) * .07;
+  c.body.rotation.z += s(t * 1.6 + sd) * .025;
+  if (talking) { c.neck.rotation.x += s(t * 8.5 + sd) * .08; c.body.rotation.y += s(t * 2.2 + sd) * .06;
+    if (FREE.has(name)) { c.armR.rotation.x += -.55 * (.5 + .5 * s(t * 4.4 + sd)); c.armR.rotation.z += -.15; c.armL.rotation.x += -.35 * (.5 + .5 * s(t * 3.7 + sd + 1.3)); c.armL.rotation.z += .12; } }
+  else if (FREE.has(name)) { c.armR.rotation.x += s(t * 1.3 + sd) * .1; c.armL.rotation.x += s(t * 1.1 + sd + 2) * .1; }
+  if (lt < .3 && name !== 'walk' && name !== 'run') c.body.position.y += s(Math.PI * lt / .3) * .14;
+}
 function placeChars(set, shot, tReal) {
   for (const [n, c] of Object.entries(set.chars)) {
     resetPose(c);
@@ -46,7 +63,17 @@ function placeChars(set, shot, tReal) {
     const pz = pick(a.poses, t, shot.t0) || (cw && pick(cw.poses, t, shot.t0)) || [shot.t0, h.pose || 'idle', {}];
     const P = {}; for (const [k, v] of Object.entries(pz[2] || {})) P[k] = ramp(t, v);
     const frozen = a.stone === true && !a.stoneProg && !a.unstone; const tp = frozen ? (a.freeze ?? 1.3) : t;
+    // --- smooth blend from the previous pose (0.25 s) ---
+    const prev = (() => { let r = null, last = null; for (const e of a.poses || []) { const et = e[0] === 0 ? shot.t0 : e[0]; if (et <= t) { r = last; last = [et, ...e.slice(1)]; } } return r; })();
+    const BL = .25, ltp = t - pz[0];
+    let S1 = null;
+    if (!frozen && !held && prev && ltp < BL && prev[1] !== pz[1]) {
+      const P0 = {}; for (const [k, v] of Object.entries(prev[2] || {})) P0[k] = ramp(t, v);
+      pose(c, prev[1], t - prev[0], t, P0); S1 = snapPose(c); resetPose(c); c.root.position.set(st.x, st.y, st.z);
+    }
     pose(c, pz[1], frozen ? (a.freeze ?? 1.3) : t - pz[0], tp, P);
+    if (S1) blendPose(c, S1, ease(ltp / BL));
+    if (!frozen && !held && !a.still && !LIE.has(pz[1])) lively(c, t, ltp, pz[1], (a.talk || []).some(([a0, a1]) => t >= a0 && t <= a1));
     c.root.rotation.y = st.ry; if (st.pitch) c.root.rotation.x = st.pitch; // pose may touch root.x only
     if (c.setExtras) c.setExtras({ juice: typeof a.juice === 'number' ? t >= a.juice : a.juice, leaves: a.leaves, noBag: a.noBag, cuff: a.cuff, gogglesDown: typeof a.gogglesDown === 'number' ? t >= a.gogglesDown : a.gogglesDown, gogglesOff: typeof a.gogglesOff === 'number' ? t >= a.gogglesOff : a.gogglesOff, hoodie: (a.hoodOff != null && t >= a.hoodOff) ? false : a.hoodie, canHead: typeof a.canHead === 'number' ? t >= a.canHead : a.canHead, jacketHead: typeof a.jacketHead === 'number' ? t >= a.jacketHead : a.jacketHead, hoodCut: typeof a.hoodCut === 'number' ? t >= a.hoodCut : a.hoodCut, foot: Array.isArray(a.foot) ? (pick(a.foot, t, shot.t0) || [0, 'normal'])[1] : a.foot });
     const fz = pick(a.faces, t, shot.t0) || (cw && pick(cw.faces, t, shot.t0)) || [0, h.face || 'smile', {}];
@@ -103,7 +130,13 @@ function setItems(set, shot, t) {
     else if (shot.bike) { const ry = h.rotation.y, p = h.rotation.x; set.bike.rotation.order = 'YXZ'; set.bike.position.set(h.position.x + Math.sin(ry) * .45 * Math.cos(p), shot.bikeFollowY ? h.position.y - .6 - Math.sin(p) * .45 : .15, h.position.z + Math.cos(ry) * .45 * Math.cos(p)); set.bike.rotation.set(p, ry, h.rotation.z); for (const w of set.bike.wheels) w.rotation.x = (h.position.x + h.position.z) / .82; }
   }
 }
+function setBridge(set, shot, t) {
+  if (set.crowd) set.crowd.forEach((p, i) => { const j = shot.crowdJump && t >= shot.crowdJump[0] && t <= shot.crowdJump[1]; p.position.y = (p.userData.y0 ??= p.position.y) + (j ? Math.abs(Math.sin(t * 9 + i * 1.7)) * .6 : 0); p.rotation.z = j ? Math.sin(t * 7 + i) * .15 : 0; });
+  if (set.crack) set.crack.visible = shot.crackAt === undefined ? true : t >= shot.crackAt;
+  if (set.walls) set.walls.forEach((w, i) => { const a = shot.wallsAt; const k = a === undefined ? 1 : ease(clamp((t - a - i * .15) / .35)); w.visible = k > .01; w.scale.set(1, Math.max(.01, k), 1); });
+}
 function setSpecial(set, shot, t) {
+  setBridge(set, shot, t);
   const GREEN = new THREE.Color('#9dff6a');
   for (const f of set.fires || []) { const F = f.userData.fire; const fl = 1 + .18 * Math.sin(t * 17 + f.position.x) + .12 * Math.sin(t * 29); F.fl.forEach((m, i) => { m.scale.set(1 + .06 * Math.sin(t * 21 + i), fl * (1 + .12 * Math.sin(t * 23 + i * 2)), 1); m.rotation.y = t * 2 + i; }); F.L.intensity = (shot.fireI ?? F.base ?? 30) * (.85 + .12 * Math.sin(t * 31) + .08 * Math.sin(t * 13)); if (shot.fireOff) f.visible = false; F.L.visible = f.visible; }
   if (set.sea) { const r = shot.seaRise; const k = r ? ease(seg(t, r[0], r[1])) : 0; const amp = set.storm ? .45 : .06; set.sea.position.set(0, .12 + Math.sin(t * 1.3) * amp + k * (r?.[2] ?? 1.2), k * (r?.[3] ?? 16));
@@ -225,6 +258,7 @@ function overlay(set, shot, t) {
   for (const o of shot.ov || []) {
     if (o.k === 'hearts' || o.k === 'spark') { if (t < o.t0 || t > o.t0 + 1.4) continue; }
     else if (t < o.t0 || t > o.t1) continue;
+    if (!o.keep && (o.k === 'label' || o.k === 'bubble' || o.k === 'counter' || o.k === 'thought')) continue;
     const lt = t - o.t0;
     const popS = lt < .12 ? lerp(.2, 1.18, lt / .12) : lt < .22 ? lerp(1.18, 1, (lt - .12) / .1) : 1;
     if (o.k === 'label') {
@@ -352,6 +386,13 @@ function overlay(set, shot, t) {
     if (o.k === 'phone') html += phoneHTML(o, t, lt);
     if (o.k === 'paper') html += paperHTML(o, t, lt);
     if (o.k === 'txt') { const al = clamp(lt / (o.fi ?? .25)) * clamp((o.t1 - t) / (o.fo ?? .25)); html += `<div class="lab" style="left:${o.x ?? 50}%;top:${o.y ?? 50}%;font-size:${o.size || 80}px;color:${o.color || '#fff'};opacity:${al};transform:translate(-50%,-50%) scale(${1 + lt * (o.grow ?? .02)})">${o.text}</div>`; }
+    if (o.k === 'fireworks') { const cols = ['#ff4d8d', '#ffd23b', '#5aa8ff', '#7dff8a', '#ff8a3d', '#c08bff']; let sv = '';
+      for (let b = 0; b < (o.n || 7); b++) { const bt = lt - b * .45; const per = 1.6; if (bt < 0) continue; const ph = (bt % per) / per, cyc = Math.floor(bt / per);
+        const cx = W * (.12 + ((b * 37 + cyc * 23) % 76) / 100), cy = H * (.1 + ((b * 19 + cyc * 11) % 30) / 100), R = 150 + ((b * 13) % 4) * 45, col = cols[(b + cyc) % 6];
+        if (ph < .18) { const k = ph / .18; sv += `<circle cx="${cx}" cy="${H - (H - cy) * k}" r="5" fill="#fff8d0"/>`; continue; }
+        const k = ease(clamp((ph - .18) / .5)), al = 1 - clamp((ph - .45) / .55);
+        for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283; const x = cx + Math.cos(a) * R * k, y = cy + Math.sin(a) * R * k + k * k * 18; sv += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(10 * (1 - k * .5)).toFixed(1)}" fill="${col}" opacity="${al.toFixed(2)}"/>`; } }
+      html += `<svg style="position:absolute;left:0;top:0;filter:drop-shadow(0 0 8px #fff8)" width="${W}" height="${H}">${sv}</svg>`; }
     if (o.k === 'crack') { const g = clamp(lt / (o.d ?? .5)); let sv = ''; const cx = o.x ?? W / 2, cy = o.y ?? H / 2; for (let i = 0; i < (o.n || 9); i++) { let a = i / (o.n || 9) * 6.283 + (i % 3) * .3, x = cx, y = cy, d = `M${x} ${y}`; const L = (o.len || 520) * g; for (let j = 0; j < 5; j++) { a += ((i * 7 + j * 3) % 5 - 2) * .22; x += Math.cos(a) * L / 5; y += Math.sin(a) * L / 5; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; } sv += `<path d="${d}" stroke="${o.color || '#111'}" stroke-width="${o.w || 7}" fill="none" stroke-linejoin="round"/>`; } html += `<svg style="position:absolute;left:0;top:0" width="${W}" height="${H}">${sv}</svg>`; }
     if (o.k === 'eyes') { const k = ease(seg(t, o.open[0], o.open[1])) * (o.close ? 1 - ease(seg(t, o.close[0], o.close[1])) : 1); const hh = (1 - k) * H / 2 + 2; html += `<div style="position:absolute;left:0;top:0;width:${W}px;height:${hh}px;background:#000;border-radius:0 0 50% 50%/0 0 ${k * 60}px ${k * 60}px"></div><div style="position:absolute;left:0;top:${H - hh}px;width:${W}px;height:${hh}px;background:#000;border-radius:50% 50% 0 0/${k * 60}px ${k * 60}px 0 0"></div>`; }
     if (o.k === 'drop') { const ft = clamp(lt / .45), x = o.x ?? W / 2, y = lerp(-60, o.y ?? H / 2, ft * ft); if (ft < 1) html += `<div style="position:absolute;left:${x}px;top:${y}px;width:34px;height:48px;background:rgba(160,210,255,.9);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(200,230,255,.8)"></div>`; else { const r = (lt - .45) * 500; html += `<div style="position:absolute;left:${x}px;top:${o.y ?? H / 2}px;width:${r}px;height:${r * .5}px;border:5px solid rgba(180,220,255,${clamp(1 - (lt - .45) * 2)});border-radius:50%;transform:translate(-50%,-50%)"></div>`; } }
@@ -360,6 +401,8 @@ function overlay(set, shot, t) {
     if (o.k === 'heatwave') html += `<div style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;background:radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255,120,30,0) 45%, rgba(255,90,20,${o.a ?? .35}) 100%)"></div>`;
     if (o.k === 'gwave') { const k = seg(t, o.t0, o.t1), r = k * 2600; html += `<div style="position:absolute;left:${o.x ?? W / 2}px;top:${o.y ?? H / 2}px;width:${r * 2}px;height:${r * 2}px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle, rgba(157,255,106,.0) 55%, rgba(157,255,106,.85) 68%, rgba(210,255,180,.95) 70%, rgba(157,255,106,.0) 74%)"></div>`; }
   }
+  for (const [a, b, w] of CAPS) if (t >= a && t < b) { const lt = t - a, s = lt < .07 ? lerp(.7, 1.12, lt / .07) : lt < .14 ? lerp(1.12, 1, (lt - .07) / .07) : 1;
+    html += `<div class="cap" style="transform:translate(-50%,-50%) scale(${s})">${w}</div>`; break; }
   ov.innerHTML = html;
 }
 
